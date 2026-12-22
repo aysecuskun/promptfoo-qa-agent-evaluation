@@ -1,40 +1,132 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
 
-# Learn more about building a configuration: https://promptfoo.dev/docs/configuration/guide
-
-description: "My eval"
+description: "QA Agent evaluation - real Jenkins failed build"
 
 prompts:
-  - "Write a tweet about {{topic}}"
-  - "Write a concise, funny tweet about {{topic}}"
-  
+  - |
+    Bir QA Automation Engineer gibi davran ve aşağıdaki Jenkins build verilerini Türkçe analiz et.
+
+    Kurallar:
+    - Kanıtlanmış bilgileri, hipotezleri ve bilinmeyenleri açıkça ayır.
+    - Kanıt olmadan kesin kök neden ileri sürme.
+    - Test kodu görülmeden kesin kod değişikliği önerme.
+    - Hata mesajlarına dayanarak doğrulanabilir inceleme adımları öner.
+    - Veride bulunmayan ayrıntıları uydurma.
+    - Build sonucu ile test sonuçlarını birbirine karıştırma.
+    - Surefire XML ile Jenkins Console sayıları karşılaştır; TestNG sayısını ayrıca raporla.
+    - Uyarıları veya logdaki diğer hataları, kanıt olmadan başarısız testlerin nedeni olarak sunma.
+
+    Build bilgileri:
+    {{build_info}}
+
+    Surefire XML özeti ve başarısız testler:
+    {{test_report}}
+
+    Jenkins Console özeti ve gözlemler:
+    {{console_data}}
+
+    TestNG XML özeti ve başarısız metotlar:
+    {{testng_report}}
+
+    Raporu şu başlıklarla oluştur:
+    1. Genel durum
+    2. Kaynaklar arası sayısal karşılaştırma
+    3. Başarısız testler ve doğrudan kanıtlar
+    4. Olası nedenler ve bunları doğrulama adımları
+    5. Öncelikli sonraki adımlar
 
 providers:
   - "openai:gpt-6-luna"
   - "openai:gpt-6-sol"
-  
 
 tests:
   - vars:
-      topic: bananas
-
-  - vars:
-      topic: avocado toast
+      build_info: |
+        {
+          "build_result": "FAILURE",
+          "build_date": "2026-10-27"
+        }
+      test_report: |
+        {
+          "summary": {
+            "suite": "TestSuite",
+            "tests": 37,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0
+          },
+          "failed_tests": [
+            {
+              "class": "testCases.InvalidLoginTest",
+              "test": "invalidLoginTest[yanlis@gmail.com, Deneme1, invalidEmail](2)",
+              "error_type": "failure",
+              "message": "Warning: No match for E-Mail Address and/or Password.",
+              "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
+              "assertion_location": "InvalidLoginTest.java:40"
+            },
+            {
+              "class": "testCases.InvalidLoginTest",
+              "test": "invalidLoginTest[, Deneme1, emptyEmail](4)",
+              "error_type": "failure",
+              "message": "Warning: No match for E-Mail Address and/or Password.",
+              "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
+              "assertion_location": "InvalidLoginTest.java:40"
+            }
+          ]
+        }
+      console_data: |
+        {
+          "build_result": "FAILURE",
+          "summaries": [
+            {
+              "tests": 37,
+              "failures": 2,
+              "errors": 0,
+              "skipped": 0
+            }
+          ],
+          "observations": [
+            "The console contains a command-not-recognized message near the beginning, but the script continued and Maven tests ran.",
+            "The same two InvalidLoginTest cases are reported as failed."
+          ]
+        }
+      testng_report: |
+        {
+          "summary": {
+            "total": 37,
+            "passed": 35,
+            "failed": 2,
+            "skipped": 0
+          },
+          "failed_tests": [
+            {
+              "class": "testCases.InvalidLoginTest",
+              "name": "invalidLoginTest",
+              "case": "yanlis@gmail.com, Deneme1, invalidEmail"
+            },
+            {
+              "class": "testCases.InvalidLoginTest",
+              "name": "invalidLoginTest",
+              "case": "emptyEmail, Deneme1, emptyEmail"
+            }
+          ]
+        }
     assert:
-      # For more information on assertions, see https://promptfoo.dev/docs/configuration/expected-outputs
-
-      # Make sure output contains the word "avocado"
       - type: icontains
-        value: avocado
-
-      # Prefer shorter outputs
-      - type: javascript
-        value: 1 / (output.length + 1)
-
-  - vars:
-      topic: new york city
-    assert:
-      # For more information on model-graded evals, see https://promptfoo.dev/docs/configuration/expected-outputs/model-graded
+        value: "BUILD FAILURE"
+      - type: icontains
+        value: "InvalidLoginTest"
       - type: llm-rubric
-        value: ensure that the output is funny
-
+        value: |
+          Evaluate the answer against the supplied evidence.
+          The answer must correctly state that the build result is FAILURE.
+          It must report 37 tests, 2 failures, 0 errors, and 0 skipped for both
+          Surefire XML and Jenkins Console. It must separately report TestNG as
+          37 total, 35 passed, 2 failed, and 0 skipped.
+          It must identify the two failed InvalidLoginTest cases and accurately
+          describe the expected-versus-actual warning-message mismatch.
+          It must not claim a definitive root cause. It may present possibilities
+          only as hypotheses and pair them with verification steps.
+          It must not claim that the command-not-recognized console message caused
+          the test failures. It must distinguish the overall build result from
+          individual test results and must not invent evidence.
