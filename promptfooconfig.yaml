@@ -13,7 +13,7 @@ prompts:
     - Hata mesajlarına dayanarak doğrulanabilir inceleme adımları öner.
     - Veride bulunmayan ayrıntıları uydurma.
     - Build sonucu ile test sonuçlarını birbirine karıştırma.
-    - Surefire XML ile Jenkins Console sayıları karşılaştır; TestNG sayısını ayrıca raporla.
+    - Surefire XML ile Jenkins Console sayılarını karşılaştır; TestNG sayısını ayrıca raporla.
     - Uyarıları veya logdaki diğer hataları, kanıt olmadan başarısız testlerin nedeni olarak sunma.
 
     Build bilgileri:
@@ -60,7 +60,7 @@ tests:
               "class": "testCases.InvalidLoginTest",
               "test": "invalidLoginTest[yanlis@gmail.com, Deneme1, invalidEmail](2)",
               "error_type": "failure",
-              "message": "Warning: No match for E-Mail Address and/or Password.",
+              "expected_message": "Warning: No match for E-Mail Address and/or Password.",
               "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
               "assertion_location": "InvalidLoginTest.java:40"
             },
@@ -68,7 +68,7 @@ tests:
               "class": "testCases.InvalidLoginTest",
               "test": "invalidLoginTest[, Deneme1, emptyEmail](4)",
               "error_type": "failure",
-              "message": "Warning: No match for E-Mail Address and/or Password.",
+              "expected_message": "Warning: No match for E-Mail Address and/or Password.",
               "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
               "assertion_location": "InvalidLoginTest.java:40"
             }
@@ -107,7 +107,7 @@ tests:
             {
               "class": "testCases.InvalidLoginTest",
               "name": "invalidLoginTest",
-              "case": "emptyEmail, Deneme1, emptyEmail"
+              "case": ", Deneme1, emptyEmail"
             }
           ]
         }
