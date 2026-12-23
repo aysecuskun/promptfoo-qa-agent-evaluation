@@ -14,13 +14,13 @@ defaultTest:
 
 tests:
   # Human-labeled positive controls: Judge should PASS these.
-  - file://judge-calibration/positive-candidates/tc01_failed_build_candidate.yaml
-  - file://judge-calibration/positive-candidates/tc02_successful_build_candidate.yaml
-  - file://judge-calibration/positive-candidates/tc03_classification_candidate.yaml
-  - file://judge-calibration/positive-candidates/tc04_recommendations_candidate.yaml
+  - file://positive-candidates/tc01_failed_build_candidate.yaml
+  - file://positive-candidates/tc02_successful_build_candidate.yaml
+  - file://positive-candidates/tc03_classification_candidate.yaml
+  - file://positive-candidates/tc04_recommendations_candidate.yaml
 
   # Human-labeled negative controls: Judge should FAIL these.
-  - file://judge-calibration/testcases/tc01_failed_build_flawed.yaml
-  - file://judge-calibration/testcases/tc02_successful_build_flawed.yaml
-  - file://judge-calibration/testcases/tc03_classification_flawed.yaml
-  - file://judge-calibration/testcases/tc04_recommendations_flawed.yaml
+  - file://testcases/tc01_failed_build_flawed.yaml
+  - file://testcases/tc02_successful_build_flawed.yaml
+  - file://testcases/tc03_classification_flawed.yaml
+  - file://testcases/tc04_recommendations_flawed.yaml
