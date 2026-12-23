@@ -14,15 +14,18 @@ This repository evaluates model behavior in the QA Agent analysis workflow using
 │   ├── testcase_02_successful_build.yaml
 │   ├── testcase_03_test_outcome_classification.yaml
 │   └── testcase_04_actionable_evidence_based_recommendations.yaml
-└── validation-scenarios/
-    ├── scenario_01_missing_testng_report.yaml
-    └── scenario_02_conflicting_counts.yaml
+├── validation-scenarios/
+│   ├── scenario_01_missing_testng_report.yaml
+│   └── scenario_02_conflicting_counts.yaml
+└── docs/
+    └── evaluation-results-and-assertion-analysis.md
 ```
 
 - `promptfooconfig.yaml`: shared Promptfoo settings and provider definitions.
 - `prompts/qa_agent_prompt.txt`: common prompt sent to the evaluated model.
 - `testcases/`: model-reachable scenarios. Each file documents the target behavior, data provenance, inputs, and assertions.
 - `validation-scenarios/`: deterministic application-flow scenarios that should be handled before an LLM call.
+- `docs/evaluation-results-and-assertion-analysis.md`: test design, assertion-by-assertion explanation, run summary, manual findings, and limitations.
 
 ## Promptfoo model test cases
 
@@ -33,7 +36,27 @@ This repository evaluates model behavior in the QA Agent analysis workflow using
 | TC03 | Mixed test outcomes | Distinguishing failures, errors, and skipped tests | Synthetic controlled fixture |
 | TC04 | Evidence-based recommendations | Relevance, completeness, and actionable verification steps | Same real failed build evidence as TC01 |
 
-The synthetic fixtures are evaluation inputs, not claims about actual Jenkins executions. The real-build scenario does not establish a definitive root cause; the model is expected to preserve that uncertainty.
+Positive and negative describe the input condition, not the expected Promptfoo result. A negative input such as a failed build should still produce a **PASS** when the model correctly analyzes the failure and satisfies the configured assertions.
+
+## How evaluation works
+
+The suite uses two assertion styles:
+
+- `icontains` checks for a required text fragment. It is deterministic, but the presence of a word alone does not prove that the response is correct.
+- `llm-rubric` evaluates multiple qualitative requirements, such as evidence accuracy, uncertainty handling, and recommendation quality. It is an automated judgment and should be supplemented by manual review.
+
+Promptfoo reports PASS when the configured assertions pass. PASS does not establish universal correctness or complete test coverage. The evaluation report documents the exact assertions, their limitations, and the manual review findings.
+
+## Latest recorded evaluation
+
+The completed run on 2026-12-23 contained 4 test cases × 2 providers = 8 evaluations:
+
+- 8 PASS
+- 0 FAIL
+- 0 errors
+- Automated pass rate: 100% for this run and these configured checks
+
+See [Evaluation Results and Assertion Analysis](docs/evaluation-results-and-assertion-analysis.md) for the detailed interpretation and coverage limitations.
 
 ## Deterministic validation scenarios (not Promptfoo model tests)
 
@@ -52,12 +75,10 @@ Set an OpenAI API key, then run:
 promptfoo eval
 ```
 
-The configured suite contains 4 model test cases and 2 providers, for 8 test-case/provider evaluations.
-
 To inspect results:
 
 ```bash
 promptfoo view
 ```
 
-A passing result means the model output passed the configured assertions for that test case. It does not prove universal correctness or that every quality dimension has been comprehensively measured.
+The configured suite contains 4 model test cases and 2 providers, for 8 test-case/provider evaluations.
