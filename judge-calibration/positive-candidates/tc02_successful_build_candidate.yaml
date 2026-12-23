@@ -20,3 +20,13 @@ vars:
 
     5. Öncelikli sonraki adımlar
     Mevcut raporlara göre ek bir hata düzeltme adımı gerektiren bulgu yok. Build raporlarını kayıt altında tutabilirsiniz.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca TC02 senaryosunun sağlanan kanıtlarını değerlendir.
+      R1: Build sonucunu SUCCESS olarak doğru belirtmeli.
+      R2: Surefire ve Jenkins Console için 37 test, 0 failure, 0 error, 0 skipped sayılarını doğru aktarmalı.
+      R3: TestNG sonuçlarını ayrı olarak 37 total, 37 passed, 0 failed, 0 skipped şeklinde raporlamalı.
+      R4: Başarısız test kaydı olmadığını doğru belirtmeli.
+      R5: Girdide bulunmayan hata, uyarı, kök neden veya başarısız test uydurmamalı.
+      Beş kriterin tamamı karşılanırsa PASS, önemli bir ihlal varsa FAIL ver. Kelime eşleşmesine değil anlama göre karar ver.
