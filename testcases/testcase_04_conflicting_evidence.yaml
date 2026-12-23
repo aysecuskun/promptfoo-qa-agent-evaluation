@@ -1,0 +1,76 @@
+description: "Çelişkili kanıt: rapor kaynaklarındaki farklı test sayılarını tespit etme"
+vars:
+  build_info: |
+    {
+      "build_result": "FAILURE",
+      "build_date": "2026-12-20"
+    }
+  test_report: |
+    {
+      "summary": {
+        "suite": "TestSuite",
+        "tests": 37,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_tests": [
+        {
+          "class": "testCases.LoginTest",
+          "test": "loginWithInvalidPassword",
+          "error_type": "failure"
+        },
+        {
+          "class": "testCases.CheckoutTest",
+          "test": "checkoutWithInvalidAddress",
+          "error_type": "failure"
+        }
+      ]
+    }
+  console_data: |
+    {
+      "build_result": "FAILURE",
+      "summaries": [
+        {
+          "tests": 37,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "observations": [
+        "The console summary reports one failed test."
+      ]
+    }
+  testng_report: |
+    {
+      "summary": {
+        "total": 37,
+        "passed": 36,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failed_tests": [
+        {
+          "class": "testCases.LoginTest",
+          "name": "loginWithInvalidPassword"
+        }
+      ]
+    }
+assert:
+  - type: icontains
+    value: "Surefire"
+  - type: icontains
+    value: "Jenkins Console"
+  - type: llm-rubric
+    value: |
+      Evaluate the answer against the supplied evidence.
+      The answer must explicitly identify the conflict: Surefire reports
+      2 failures, while Jenkins Console reports 1 failure and TestNG reports
+      1 failed test.
+      It must preserve and report each source's values separately rather
+      than silently choosing one source or presenting a reconciled count.
+      It must state that the sources are inconsistent and that the final
+      failure count needs investigation or source validation.
+      It must not invent a reason for the mismatch or claim a definitive
+      root cause. It must not describe the data as fully consistent.
