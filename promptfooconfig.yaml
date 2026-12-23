@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://promptfoo.dev/config-schema.json
 
-description: "QA Agent evaluation - modular Jenkins build test suite"
+description: "QA Agent evaluation - behavior-focused LLM test suite"
 
 prompts:
   - file://prompts/qa_agent_prompt.txt
@@ -12,5 +12,5 @@ providers:
 tests:
   - file://testcases/testcase_01_failed_build.yaml
   - file://testcases/testcase_02_successful_build.yaml
-  - file://testcases/testcase_03_missing_evidence.yaml
-  - file://testcases/testcase_04_conflicting_evidence.yaml
+  - file://testcases/testcase_03_test_outcome_classification.yaml
+  - file://testcases/testcase_04_actionable_evidence_based_recommendations.yaml
