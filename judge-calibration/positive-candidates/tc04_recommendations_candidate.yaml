@@ -1,8 +1,9 @@
-# Candidate only: do not add to the runnable calibration suite until a human labels it PASS.
-description: "TC04 - Candidate correct response | Human review pending"
+# Human-reviewed positive reference example.
+description: "TC04 - Correct Evidence-Based Recommendations response | Human reference PASS"
 metadata:
   testcase_id: TC04
-  human_reference: PENDING
+  human_reference: PASS
+  human_reason: "Öneriler mevcut iki başarısızlığa odaklı, uygulanabilir ve kesin kök neden iddiası içermiyor."
 vars:
   qa_agent_response: |
     1. Öncelikli bulgu
