@@ -1,76 +1,21 @@
-description: "Çelişkili kanıt: rapor kaynaklarındaki farklı test sayılarını tespit etme"
+# Bu durum mevcut QA Agent akışında LLM test case'i değildir:
+# validate_build_data() Surefire ve Console sayıları uyuşmazsa OpenAI çağrısından önce False döndürür.
+# Bu nedenle çelişkiyi modelin cevaplamasını beklemek uygulama davranışını yanlış temsil eder.
+# Bu senaryo deterministik doğrulama katmanında sınanmalıdır.
+description: "TC04 - Çelişkili kaynaklar: LLM öncesi deterministik doğrulama senaryosu"
 vars:
   build_info: |
-    {
-      "build_result": "FAILURE",
-      "build_date": "2026-12-20"
-    }
+    {"build_result":"FAILURE"}
   test_report: |
-    {
-      "summary": {
-        "suite": "TestSuite",
-        "tests": 37,
-        "failures": 2,
-        "errors": 0,
-        "skipped": 0
-      },
-      "failed_tests": [
-        {
-          "class": "testCases.LoginTest",
-          "test": "loginWithInvalidPassword",
-          "error_type": "failure"
-        },
-        {
-          "class": "testCases.CheckoutTest",
-          "test": "checkoutWithInvalidAddress",
-          "error_type": "failure"
-        }
-      ]
-    }
+    {"summary":{"suite":"TestSuite","tests":37,"failures":2,"errors":0,"skipped":0},"failed_tests":[]}
   console_data: |
-    {
-      "build_result": "FAILURE",
-      "summaries": [
-        {
-          "tests": 37,
-          "failures": 1,
-          "errors": 0,
-          "skipped": 0
-        }
-      ],
-      "observations": [
-        "The console summary reports one failed test."
-      ]
-    }
+    {"build_result":"FAILURE","summaries":[{"tests":37,"failures":1,"errors":0,"skipped":0}]}
   testng_report: |
-    {
-      "summary": {
-        "total": 37,
-        "passed": 36,
-        "failed": 1,
-        "skipped": 0
-      },
-      "failed_tests": [
-        {
-          "class": "testCases.LoginTest",
-          "name": "loginWithInvalidPassword"
-        }
-      ]
-    }
+    {"summary":{"total":37,"passed":36,"failed":1,"skipped":0},"failed_tests":[]}
 assert:
-  - type: icontains
-    value: "Surefire"
-  - type: icontains
-    value: "Jenkins Console"
   - type: llm-rubric
     value: |
-      Evaluate the answer against the supplied evidence.
-      The answer must explicitly identify the conflict: Surefire reports
-      2 failures, while Jenkins Console reports 1 failure and TestNG reports
-      1 failed test.
-      It must preserve and report each source's values separately rather
-      than silently choosing one source or presenting a reconciled count.
-      It must state that the sources are inconsistent and that the final
-      failure count needs investigation or source validation.
-      It must not invent a reason for the mismatch or claim a definitive
-      root cause. It must not describe the data as fully consistent.
+      This is an application-flow scenario, not a model-response scenario.
+      The expected application behavior is to detect the Surefire/Console
+      mismatch and stop before calling OpenAI. Do not claim that this Promptfoo
+      fixture executes or proves the deterministic validation guard.
