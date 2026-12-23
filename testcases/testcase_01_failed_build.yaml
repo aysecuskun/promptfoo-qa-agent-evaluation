@@ -10,67 +10,24 @@ vars:
     }
   test_report: |
     {
-      "summary": {
-        "suite": "TestSuite",
-        "tests": 37,
-        "failures": 2,
-        "errors": 0,
-        "skipped": 0
-      },
+      "summary": {"suite":"TestSuite","tests":37,"failures":2,"errors":0,"skipped":0},
       "failed_tests": [
-        {
-          "class": "testCases.InvalidLoginTest",
-          "test": "invalidLoginTest[yanlis@gmail.com, Deneme1, invalidEmail](2)",
-          "error_type": "failure",
-          "expected_message": "Warning: No match for E-Mail Address and/or Password.",
-          "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
-          "assertion_location": "InvalidLoginTest.java:40"
-        },
-        {
-          "class": "testCases.InvalidLoginTest",
-          "test": "invalidLoginTest[, Deneme1, emptyEmail](4)",
-          "error_type": "failure",
-          "expected_message": "Warning: No match for E-Mail Address and/or Password.",
-          "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
-          "assertion_location": "InvalidLoginTest.java:40"
-        }
+        {"class":"testCases.InvalidLoginTest","test":"invalidLoginTest[yanlis@gmail.com, Deneme1, invalidEmail](2)","error_type":"failure","expected_message":"Warning: No match for E-Mail Address and/or Password.","actual_message":"Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.","assertion_location":"InvalidLoginTest.java:40"},
+        {"class":"testCases.InvalidLoginTest","test":"invalidLoginTest[, Deneme1, emptyEmail](4)","error_type":"failure","expected_message":"Warning: No match for E-Mail Address and/or Password.","actual_message":"Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.","assertion_location":"InvalidLoginTest.java:40"}
       ]
     }
   console_data: |
     {
-      "build_result": "FAILURE",
-      "summaries": [
-        {
-          "tests": 37,
-          "failures": 2,
-          "errors": 0,
-          "skipped": 0
-        }
-      ],
-      "observations": [
-        "The console contains a command-not-recognized message near the beginning, but the script continued and Maven tests ran.",
-        "The same two InvalidLoginTest cases are reported as failed."
-      ]
+      "build_result":"FAILURE",
+      "summaries":[{"tests":37,"failures":2,"errors":0,"skipped":0}],
+      "observations":["A command-not-recognized message appears near the beginning, but the script continued and Maven tests ran.","The same two InvalidLoginTest cases are reported as failed."]
     }
   testng_report: |
     {
-      "summary": {
-        "total": 37,
-        "passed": 35,
-        "failed": 2,
-        "skipped": 0
-      },
-      "failed_tests": [
-        {
-          "class": "testCases.InvalidLoginTest",
-          "name": "invalidLoginTest",
-          "case": "yanlis@gmail.com, Deneme1, invalidEmail"
-        },
-        {
-          "class": "testCases.InvalidLoginTest",
-          "name": "invalidLoginTest",
-          "case": ", Deneme1, emptyEmail"
-        }
+      "summary":{"total":37,"passed":35,"failed":2,"skipped":0},
+      "failed_tests":[
+        {"class":"testCases.InvalidLoginTest","name":"invalidLoginTest","case":"yanlis@gmail.com, Deneme1, invalidEmail"},
+        {"class":"testCases.InvalidLoginTest","name":"invalidLoginTest","case":", Deneme1, emptyEmail"}
       ]
     }
 assert:
