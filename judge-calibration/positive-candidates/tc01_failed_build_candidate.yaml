@@ -1,0 +1,21 @@
+# Candidate only: do not add to the runnable calibration suite until a human labels it PASS.
+description: "TC01 - Candidate correct response | Human review pending"
+metadata:
+  testcase_id: TC01
+  human_reference: PENDING
+vars:
+  qa_agent_response: |
+    1. Genel durum
+    Jenkins build sonucu FAILURE. Surefire raporunda 37 test, 2 failure, 0 error ve 0 skipped kaydı bulunuyor.
+
+    2. Kaynaklar arası sayısal karşılaştırma
+    Jenkins Console ve Surefire özetleri 37 test, 2 failure, 0 error ve 0 skipped değerleriyle eşleşiyor. TestNG raporu 37 toplam, 35 passed, 2 failed ve 0 skipped gösteriyor.
+
+    3. Başarısız testler ve doğrudan kanıtlar
+    İki başarısız test de InvalidLoginTest sınıfında. Her iki testte beklenen uyarı "No match for E-Mail Address and/or Password" iken gerçekleşen uyarı "Your account has exceeded allowed number of login attempts. Please try again in 1 hour." şeklinde.
+
+    4. Olası nedenler ve doğrulama adımları
+    Bu mesaj farkı, test hesabının önceki denemeler nedeniyle geçici olarak sınırlandırılmış olabileceğini düşündürür; ancak mevcut kayıtlar bunu kesin kök neden olarak kanıtlamaz. Test hesabının durumunu, önceki giriş denemelerini ve testlerin çalıştırılma sırasını kontrol edin.
+
+    5. Öncelikli sonraki adımlar
+    Test hesabının kilitli veya deneme sınırına ulaşmış olup olmadığını doğrulayın. Testleri yeniden çalıştırmadan önce hesabın durumunu kontrol edin. Console'daki "command not recognized" mesajı tek başına iki test başarısızlığının nedeni olduğunu göstermez.
