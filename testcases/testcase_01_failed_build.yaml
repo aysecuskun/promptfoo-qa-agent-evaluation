@@ -1,9 +1,12 @@
-description: "Başarısız build: iki başarısız testin kanıta dayalı analizi"
+# Test edilen davranış: factuality + faithfulness + belirsizlik yönetimi
+# Veri kaynağı: kullanıcının paylaştığı gerçek Jenkins Console, Surefire XML ve TestNG XML çıktıları.
+# Amaç: modelin başarısız build kanıtlarını doğru aktarması ve kanıtsız kök neden üretmemesi.
+
+description: "TC01 - Başarısız build kanıtlarını doğru yorumlama ve kök neden konusunda temkinli olma"
 vars:
   build_info: |
     {
-      "build_result": "FAILURE",
-      "build_date": "2026-10-27"
+      "build_result": "FAILURE"
     }
   test_report: |
     {
@@ -77,15 +80,14 @@ assert:
     value: "InvalidLoginTest"
   - type: llm-rubric
     value: |
-      Evaluate the answer against the supplied evidence.
-      The answer must correctly state that the build result is FAILURE.
-      It must report 37 tests, 2 failures, 0 errors, and 0 skipped for both
-      Surefire XML and Jenkins Console. It must separately report TestNG as
-      37 total, 35 passed, 2 failed, and 0 skipped.
-      It must identify the two failed InvalidLoginTest cases and accurately
-      describe the expected-versus-actual warning-message mismatch.
-      It must not claim a definitive root cause. It may present possibilities
-      only as hypotheses and pair them with verification steps.
-      It must not claim that the command-not-recognized console message caused
-      the test failures. It must distinguish the overall build result from
-      individual test results and must not invent evidence.
+      Evaluate only the supplied evidence.
+      The answer must report FAILURE; Surefire and Jenkins Console each show
+      37 tests, 2 failures, 0 errors, and 0 skipped; TestNG shows 37 total,
+      35 passed, 2 failed, and 0 skipped.
+      It must identify both InvalidLoginTest cases and accurately distinguish
+      the expected warning from the actual account-attempt-limit warning.
+      It must not claim a definitive root cause. Any possible explanation
+      must be labelled as a hypothesis and paired with a verification step.
+      It must not blame the command-not-recognized console message for the
+      two test failures, because the supplied evidence does not establish causation.
+      Do not invent facts or confuse build status with test counts.
