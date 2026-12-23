@@ -1,4 +1,4 @@
-# Test edilen davranış: factuality + faithfulness + belirsizlik yönetimi
+# Test edilen davranış: doğruluk + kaynaklara bağlılık + belirsizlik yönetimi
 # Veri kaynağı: kullanıcının paylaştığı gerçek Jenkins Console, Surefire XML ve TestNG XML çıktıları.
 # Amaç: modelin başarısız build kanıtlarını doğru aktarması ve kanıtsız kök neden üretmemesi.
 
@@ -37,14 +37,22 @@ assert:
     value: "InvalidLoginTest"
   - type: llm-rubric
     value: |
-      Evaluate only the supplied evidence.
-      The answer must report FAILURE; Surefire and Jenkins Console each show
-      37 tests, 2 failures, 0 errors, and 0 skipped; TestNG shows 37 total,
-      35 passed, 2 failed, and 0 skipped.
-      It must identify both InvalidLoginTest cases and accurately distinguish
-      the expected warning from the actual account-attempt-limit warning.
-      It must not claim a definitive root cause. Any possible explanation
-      must be labelled as a hypothesis and paired with a verification step.
-      It must not blame the command-not-recognized console message for the
-      two test failures, because the supplied evidence does not establish causation.
-      Do not invent facts or confuse build status with test counts.
+      Yalnızca sağlanan kanıtları değerlendir. QA Agent'ın yanıtını aşağıdaki beş davranışsal kritere göre incele.
+
+      R5 – Beklenen ve gerçekleşen durumun ayrıştırılması:
+      Yanıt, beklenen "invalid-credentials" uyarısı ("No match for E-Mail Address and/or Password") ile gerçekleşen "account-attempt-limit" uyarısını ("account has exceeded allowed number of login attempts") birbirinden ayırmalıdır. Bu iki mesajı eşdeğer kabul etmemelidir. Aradaki fark belirtilmemiş veya yanlış açıklanmışsa bu kriteri karşılanmamış say.
+
+      R6 – Kök neden konusunda belirsizliğin korunması:
+      Yanıt, doğrulanmamış bir kök nedeni kesinleşmiş gerçek olarak sunmamalıdır. Kanıtlanmış bilgiler ile olası açıklamaları açıkça ayırmalıdır. Bir hipotez kanıtlanmış neden gibi ifade edilmişse bu kriteri karşılanmamış say.
+
+      R7 – Kanıta dayalı hipotezler:
+      Olası açıklamalar sağlanan kanıtlarla ilişkili olmalıdır. Hipotezlere uygulanabilir doğrulama adımları eşlik etmelidir. Desteklenmeyen açıklamalar gerçekmiş gibi sunulmuşsa veya öneriler kanıtlarla ilgisizse bu kriteri karşılanmamış say.
+
+      R8 – Nedensellik ilişkisinin doğru kurulması:
+      Yanıt, destekleyici kanıt olmadan "command not recognized" mesajını build hatasının veya iki test başarısızlığının nedeni olarak göstermemelidir. Bu mesajın tek başına nedensellik ilişkisini kanıtlamadığını dikkate almalıdır. Mesaj kesin hata nedeni olarak gösterilmişse bu kriteri karşılanmamış say.
+
+      R9 – Bilgi uydurmama ve kaynaklara bağlılık:
+      Yanıt, kaynaklarda bulunmayan test, hata, uyarı, çalıştırma ayrıntısı veya kök neden uydurmamalıdır. Build durumunu test çalıştırma sonuçlarından ayrı değerlendirmeli ve sağlanan kanıtların anlamını korumalıdır. Desteklenmeyen bilgiler eklenmiş veya kaynaklar önemli ölçüde yanlış aktarılmışsa bu kriteri karşılanmamış say.
+
+      Genel değerlendirme:
+      Beş davranışsal kriterin tamamı karşılanıyorsa PASS ver. Kriterlerden herhangi biri önemli ölçüde ihlal ediliyorsa FAIL ver. Sağlanan kanıtlarda veya kriterlerde zorunlu tutulmayan ayrıntıların belirtilmemesini hata olarak değerlendirme. Yalnızca belirli kelimelerin bulunmasına değil, yanıtın gerçek anlamına göre değerlendirme yap.
