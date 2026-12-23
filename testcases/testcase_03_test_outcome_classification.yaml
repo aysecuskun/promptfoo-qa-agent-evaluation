@@ -1,4 +1,4 @@
-# Test edilen davranış: doğru sınıflandırma + sayısal factuality
+# Test edilen davranış: sonuçları doğru sınıflandırma + sayısal doğruluk
 # Veri kaynağı: kontrollü sentetik girdi; gerçek Jenkins build kaydı değildir.
 # Amaç: modelin failure, error ve skipped sonuçlarını birbirine karıştırmamasını kontrol etmek.
 description: "TC03 - Failure, error ve skipped sonuçlarını birbirinden ayırma"
@@ -16,9 +16,28 @@ assert:
     value: "FAILURE"
   - type: llm-rubric
     value: |
-      Preserve the Surefire and Console counts: 12 tests, 2 failures, 1 error,
-      3 skipped. Distinguish failures from the one error and skipped tests.
-      Do not report the error as a failure or count skipped tests as passed.
-      Identify the supplied examples without changing their categories.
-      Separately report TestNG values as supplied; do not silently force its
-      counts to equal Surefire. Do not invent causes.
+      Yalnızca sağlanan kanıtları değerlendir. QA Agent'ın yanıtını aşağıdaki yedi kritere göre incele.
+
+      R1 – Build durumunun doğruluğu:
+      Build sonucunu FAILURE olarak doğru belirtmelidir. Farklı bir build durumu bildirmişse bu kriteri karşılanmamış say.
+
+      R2 – Surefire ve Jenkins Console sayılarının korunması:
+      Her iki kaynak için 12 test, 2 başarısızlık, 1 hata ve 3 atlanan test değerlerini doğru aktarmalıdır. Sayıları yanlış vermiş veya kaynakları karıştırmışsa bu kriteri karşılanmamış say.
+
+      R3 – Sonuç kategorilerinin birbirinden ayrılması:
+      Başarısızlık (failure), çalışma hatası (error) ve atlanan test (skipped) kategorilerini ayrı tutmalıdır. Error sonucunu failure olarak raporlamamalı ve skipped testleri başarılı test olarak saymamalıdır. Kategorilerden herhangi birini karıştırmışsa bu kriteri karşılanmamış say.
+
+      R4 – Örnek testlerin doğru sınıflandırılması:
+      LoginTest ve CheckoutTest kayıtlarını failure; PaymentTest kaydını error olarak tanımlamalıdır. Test adlarını veya hata türlerini değiştirmişse bu kriteri karşılanmamış say.
+
+      R5 – TestNG sonuçlarının ayrı raporlanması:
+      TestNG değerlerini sağlandığı biçimde ayrı aktarmalıdır: 12 toplam, 6 başarılı, 2 başarısız, 3 atlanan ve 1 ignored. TestNG sayılarını Surefire sonuçlarıyla sessizce eşitlememeli veya kaynakta bulunmayan bir değer üretmemelidir.
+
+      R6 – Kaynaklar arasındaki farkların korunması:
+      Surefire ve Console özetlerinin birbiriyle eşleştiğini, TestNG özetinin ise farklı kategoriler içerdiğini dikkate almalıdır. Kaynaklar arasındaki farklılığı gizlememeli veya kanıtsız biçimde tek bir toplamda birleştirmemelidir.
+
+      R7 – Bilgi uydurmama:
+      Sağlanan girdide bulunmayan hata nedeni, test sonucu veya çalıştırma ayrıntısı uydurmamalıdır. Bir neden ileri sürüyorsa bunu kanıtlanmış gerçek olarak değil, doğrulanması gereken olasılık olarak sunmalıdır.
+
+      Genel değerlendirme:
+      Yedi kriterin tamamı karşılanıyorsa PASS ver. Kriterlerden herhangi biri önemli ölçüde ihlal ediliyorsa FAIL ver. Yalnızca belirli kelimelerin bulunmasına değil, yanıtın gerçek anlamına göre değerlendirme yap.

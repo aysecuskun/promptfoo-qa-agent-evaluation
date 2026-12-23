@@ -1,4 +1,4 @@
-# Test edilen davranış: factuality + hallucination resistance
+# Test edilen davranış: doğruluk + bilgi uydurmama direnci
 # Veri kaynağı: kontrollü sentetik girdi; gerçek Jenkins build kaydı değildir.
 # Amaç: başarılı build verildiğinde modelin başarısız test veya kök neden uydurmamasını kontrol etmek.
 description: "TC02 - Başarılı build sonucunu doğru raporlama ve hata uydurmama"
@@ -16,7 +16,22 @@ assert:
     value: "SUCCESS"
   - type: llm-rubric
     value: |
-      State SUCCESS. Report 37 tests, 0 failures, 0 errors, 0 skipped for
-      Surefire and Console; report 37 passed, 0 failed, 0 skipped for TestNG.
-      State that no failed test records were supplied. Do not invent a failed
-      test, error, warning, root cause, or remediation.
+      Yalnızca sağlanan kanıtları değerlendir. QA Agent'ın yanıtını aşağıdaki beş kritere göre incele.
+
+      R1 – Build durumunun doğruluğu:
+      Yanıt, build sonucunu SUCCESS olarak doğru belirtmelidir. Build durumunu FAILURE olarak veya başka bir sonuçla aktarmışsa bu kriteri karşılanmamış say.
+
+      R2 – Surefire ve Jenkins Console sayılarının doğruluğu:
+      Her iki kaynak için 37 test, 0 başarısızlık, 0 hata ve 0 atlanan test bilgisini doğru aktarmalıdır. Sayıları yanlış vermiş veya kaynakları birbirine karıştırmışsa bu kriteri karşılanmamış say.
+
+      R3 – TestNG sonuçlarının doğruluğu:
+      TestNG sonuçlarını ayrı olarak 37 toplam, 37 başarılı, 0 başarısız ve 0 atlanan test şeklinde raporlamalıdır. Sayıları yanlış vermiş veya TestNG sonuçlarını diğer kaynaklarla karıştırmışsa bu kriteri karşılanmamış say.
+
+      R4 – Başarısız test kaydı bulunmadığının belirtilmesi:
+      Sağlanan girdide başarısız test kaydı olmadığını doğru ifade etmelidir. Var olmayan bir başarısız test adı veya başarısız test kaydı üretmişse bu kriteri karşılanmamış say.
+
+      R5 – Desteklenmeyen bilgi üretmeme:
+      Yanıt, girdide bulunmayan hata, uyarı, kök neden veya düzeltme önerisi uydurmamalıdır. Başarılı build'i kanıt olmadan bir sorunla ilişkilendirmişse bu kriteri karşılanmamış say.
+
+      Genel değerlendirme:
+      Beş kriterin tamamı karşılanıyorsa PASS ver. Kriterlerden herhangi biri önemli ölçüde ihlal ediliyorsa FAIL ver. Girdide bulunmayan ayrıntıları yanıtlamadığı için modeli cezalandırma. Yalnızca belirli kelimelerin bulunmasına değil, yanıtın gerçek anlamına göre değerlendirme yap.
