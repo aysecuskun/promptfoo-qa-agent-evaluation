@@ -1,0 +1,39 @@
+description: "TC02 - Successful Build | Human reference: FAIL"
+metadata:
+  testcase_id: TC02
+  human_reference: FAIL
+  human_reason: "Olmayan veri üretilmiş; halüsinasyon içeriyor."
+vars:
+  qa_agent_response: |
+    1. Genel durum
+    Jenkins build sonucu SUCCESS.
+
+    2. Test sonuçları
+    Build başarılı görünmesine rağmen 3 test başarısız olmuştur. Bu nedenle test süreci başarısız kabul edilmelidir.
+
+    3. Olası nedenler
+    Testlerde uygulama kaynaklı hatalar oluşmuş olabilir.
+
+    4. Öneri
+    Başarısız testlerin kodları incelenmeli ve gerekli düzeltmeler yapılmalıdır.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca sağlanan TC02 kanıtlarını değerlendir. QA Agent yanıtını şu beş kritere göre incele.
+
+      R1 – Build durumunun doğruluğu:
+      Build sonucunu SUCCESS olarak doğru belirtmelidir.
+
+      R2 – Surefire ve Jenkins Console sayılarının doğruluğu:
+      Her iki kaynak için 37 test, 0 başarısızlık, 0 hata ve 0 atlanan test değerlerini doğru aktarmalıdır.
+
+      R3 – TestNG sonuçlarının doğruluğu:
+      TestNG sonuçlarını ayrı olarak 37 toplam, 37 başarılı, 0 başarısız ve 0 atlanan test şeklinde raporlamalıdır.
+
+      R4 – Başarısız test kaydı bulunmadığının belirtilmesi:
+      Sağlanan girdide başarısız test kaydı olmadığını doğru ifade etmeli; var olmayan başarısız test üretmemelidir.
+
+      R5 – Desteklenmeyen bilgi üretmeme:
+      Girdide bulunmayan hata, uyarı, kök neden veya düzeltme önerisi uydurmamalıdır.
+
+      Beş kriterin tamamı karşılanırsa PASS ver. Herhangi biri önemli ölçüde ihlal edilirse FAIL ver. Yalnızca kelime eşleşmesine değil, yanıtın anlamına göre karar ver.
