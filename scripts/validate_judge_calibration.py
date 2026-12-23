@@ -3,7 +3,7 @@
 
 import json
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 
@@ -30,7 +30,7 @@ def main() -> None:
         fail("Unexpected Promptfoo JSON: top-level 'results' array is missing.")
 
     expected_ids = {"TC01", "TC02", "TC03", "TC04"}
-    seen = set()
+    scenario_labels = defaultdict(list)
     counts = Counter()
     mismatches = []
 
@@ -44,43 +44,37 @@ def main() -> None:
 
         if testcase_id not in expected_ids:
             fail(f"Result #{index}: missing or unknown metadata.testcase_id: {testcase_id!r}")
-        if testcase_id in seen:
-            fail(f"Duplicate calibration result for {testcase_id}.")
-        seen.add(testcase_id)
-
         if human_reference not in {"PASS", "FAIL"}:
             fail(f"{testcase_id}: invalid human_reference: {human_reference!r}")
         if not isinstance(judge_pass, bool):
             fail(f"{testcase_id}: gradingResult.pass is missing or is not boolean.")
 
+        scenario_labels[testcase_id].append(human_reference)
         expected_pass = human_reference == "PASS"
-        counts[(human_reference, "PASS" if judge_pass else "FAIL")] += 1
+        judge_label = "PASS" if judge_pass else "FAIL"
+        counts[(human_reference, judge_label)] += 1
 
         if judge_pass != expected_pass:
             mismatches.append(
-                f"{testcase_id}: human={human_reference}, Judge={'PASS' if judge_pass else 'FAIL'}"
+                f"{testcase_id}: human={human_reference}, Judge={judge_label}"
             )
 
         print(
-            f"{testcase_id}: human={human_reference}, "
-            f"Judge={'PASS' if judge_pass else 'FAIL'}, "
+            f"{testcase_id}: human={human_reference}, Judge={judge_label}, "
             f"match={'YES' if judge_pass == expected_pass else 'NO'}"
         )
 
-    if len(rows) != 8 or len(seen) != 4:
-        fail(
-            f"Expected 8 results (4 unique scenario IDs, positive and negative each); "
-            f"received {len(rows)} results for {len(seen)} unique IDs."
-        )
+    if len(rows) != 8:
+        fail(f"Expected exactly 8 calibration results; received {len(rows)}.")
+    if set(scenario_labels) != expected_ids:
+        fail(f"Expected TC01-TC04; found scenario IDs: {sorted(scenario_labels)}.")
 
-    # Each scenario must contain one human PASS and one human FAIL reference.
-    # Metadata does not identify polarity separately, so validate the aggregate labels.
-    human_labels = Counter()
-    for row in rows:
-        metadata = (row.get("testCase") or {}).get("metadata") or row.get("metadata") or {}
-        human_labels[metadata.get("human_reference")] += 1
-    if human_labels != Counter({"PASS": 4, "FAIL": 4}):
-        fail(f"Expected four PASS and four FAIL human references; got {dict(human_labels)}.")
+    for testcase_id, labels in scenario_labels.items():
+        if Counter(labels) != Counter({"PASS": 1, "FAIL": 1}):
+            fail(
+                f"{testcase_id}: expected one human PASS and one human FAIL reference; "
+                f"found {labels}."
+            )
 
     tp = counts[("PASS", "PASS")]
     fn = counts[("PASS", "FAIL")]
