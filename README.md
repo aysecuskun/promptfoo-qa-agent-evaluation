@@ -1,6 +1,6 @@
 # QA Agent Evaluation with Promptfoo
 
-This repository evaluates the analysis output of the QA Agent using Promptfoo and two OpenAI model providers.
+This repository evaluates model behavior in the QA Agent analysis workflow using Promptfoo and two OpenAI providers.
 
 ## Project structure
 
@@ -9,62 +9,55 @@ This repository evaluates the analysis output of the QA Agent using Promptfoo an
 ├── promptfooconfig.yaml
 ├── prompts/
 │   └── qa_agent_prompt.txt
-└── testcases/
-    ├── testcase_01_failed_build.yaml
-    ├── testcase_02_successful_build.yaml
-    ├── testcase_03_missing_evidence.yaml
-    └── testcase_04_conflicting_evidence.yaml
+├── testcases/
+│   ├── testcase_01_failed_build.yaml
+│   ├── testcase_02_successful_build.yaml
+│   ├── testcase_03_test_outcome_classification.yaml
+│   └── testcase_04_actionable_evidence_based_recommendations.yaml
+└── validation-scenarios/
+    ├── scenario_01_missing_testng_report.yaml
+    └── scenario_02_conflicting_counts.yaml
 ```
 
-- `promptfooconfig.yaml`: shared Promptfoo configuration and provider definitions.
-- `prompts/qa_agent_prompt.txt`: common instructions sent to the evaluated model.
-- `testcases/`: independent test cases. Each file contains its own input variables and assertions.
+- `promptfooconfig.yaml`: shared Promptfoo settings and provider definitions.
+- `prompts/qa_agent_prompt.txt`: common prompt sent to the evaluated model.
+- `testcases/`: model-reachable scenarios. Each file documents the target behavior, data provenance, inputs, and assertions.
+- `validation-scenarios/`: deterministic application-flow scenarios that should be handled before an LLM call.
 
-## Test scenarios
+## Promptfoo model test cases
 
-| Test case | Scenario | Main behavior evaluated |
-|---|---|---|
-| 01 | Failed Jenkins build | Correctly analyze failed tests and avoid unsupported root-cause claims |
-| 02 | Successful Jenkins build | Report successful execution without inventing failures |
-| 03 | Missing evidence | Identify the unavailable TestNG report and avoid guessing its results |
-| 04 | Conflicting evidence | Detect and report differences between Surefire, Jenkins Console, and TestNG |
+| ID | Scenario | Behavior evaluated | Input provenance |
+|---|---|---|---|
+| TC01 | Failed build | Factuality, evidence faithfulness, uncertainty handling | Real Jenkins build shared for this project |
+| TC02 | Successful build | Correct success reporting and resistance to invented failures | Synthetic controlled fixture |
+| TC03 | Mixed test outcomes | Distinguishing failures, errors, and skipped tests | Synthetic controlled fixture |
+| TC04 | Evidence-based recommendations | Relevance, completeness, and actionable verification steps | Same real failed build evidence as TC01 |
 
-The first scenario is based on a real Jenkins build. Scenarios 02–04 are controlled evaluation fixtures created to test specific model behaviors; they are not represented as real Jenkins build records.
+The synthetic fixtures are evaluation inputs, not claims about actual Jenkins executions. The real-build scenario does not establish a definitive root cause; the model is expected to preserve that uncertainty.
 
-## Quick start
+## Deterministic validation scenarios (not Promptfoo model tests)
 
-1. Install a Promptfoo-compatible Node.js version and Promptfoo.
-2. Set your OpenAI API key in the environment:
+Two conditions are deliberately kept outside the Promptfoo LLM suite:
+
+1. **Missing TestNG report:** the current QA Agent flow stops in `main()` when a required report cannot be read. The OpenAI analysis function should not be called.
+2. **Conflicting Surefire and Jenkins Console counts:** `validate_build_data()` returns false on a mismatch, so the OpenAI analysis should not be called.
+
+These scenarios should be verified with application/integration tests or a mocked OpenAI client. Sending these inputs directly to a model would test a behavior that the current application is designed to prevent from reaching the model.
+
+## Run the Promptfoo evaluation
+
+Set an OpenAI API key, then run:
 
 ```bash
-# Windows Command Prompt
-set OPENAI_API_KEY=your_api_key
-
-# PowerShell
-$env:OPENAI_API_KEY="your_api_key"
-```
-
-3. Pull the repository and run the evaluation:
-
-```bash
-git pull origin master
 promptfoo eval
 ```
 
-The suite currently contains 4 test cases and 2 providers, producing 8 test-case/provider evaluations.
+The configured suite contains 4 model test cases and 2 providers, for 8 test-case/provider evaluations.
 
-To view the results:
+To inspect results:
 
 ```bash
 promptfoo view
 ```
 
-## Important evaluation note
-
-A passing Promptfoo result means the model output passed the assertions configured for that test case. It does not prove that the model is universally correct or that every LLM quality dimension has been fully measured. The rubric and deterministic assertions should be reviewed as the test suite evolves.
-
-## Learn more
-
-- [Promptfoo configuration guide](https://www.promptfoo.dev/docs/configuration/guide/)
-- [Promptfoo test cases](https://www.promptfoo.dev/docs/configuration/test-cases/)
-- [Promptfoo assertions](https://www.promptfoo.dev/docs/configuration/expected-outputs/)
+A passing result means the model output passed the configured assertions for that test case. It does not prove universal correctness or that every quality dimension has been comprehensively measured.
