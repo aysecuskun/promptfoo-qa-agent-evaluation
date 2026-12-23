@@ -1,129 +1,129 @@
-# Evaluation Results and Assertion Analysis
+# Değerlendirme Sonuçları ve Assertion Analizi
 
-## 1. Evaluation objective
+## 1. Değerlendirmenin amacı
 
-This evaluation examines whether the QA Agent's model-generated build analysis follows supplied evidence and produces useful QA guidance. It compares two providers under the same four test cases:
+Bu değerlendirme, QA Agent tarafından model aracılığıyla oluşturulan build analizinin sağlanan kanıtlara bağlı kalıp kalmadığını ve faydalı QA yönlendirmesi üretip üretmediğini inceler. Aynı dört test senaryosu altında iki sağlayıcı karşılaştırılmıştır:
 
 - `openai:gpt-6-luna`
 - `openai:gpt-6-sol`
 
-The suite contains four scenarios and two providers, resulting in eight model evaluations.
+Test paketi dört senaryo ve iki sağlayıcı içerir. Bu nedenle toplam sekiz model değerlendirmesi gerçekleştirilmiştir.
 
-## 2. Test-data design: positive, negative, and mixed conditions
+## 2. Test verisi tasarımı: pozitif, negatif ve karma koşullar
 
-Positive and negative describe the **input condition**, not whether the model response should pass or fail.
+Pozitif ve negatif ifadeleri, model yanıtının PASS veya FAIL olması gerektiğini değil, **girdinin koşulunu** tanımlar.
 
-| Test case | Input condition | Expected model behavior |
+| Test case | Girdi koşulu | Modelden beklenen davranış |
 |---|---|---|
-| TC01 – Failed build | Negative: build is FAILURE and two tests failed | Report the failures accurately, preserve evidence, and avoid an unsupported root cause |
-| TC02 – Successful build | Positive: build is SUCCESS and no failures are supplied | Report success and do not invent failures, errors, warnings, or remediation |
-| TC03 – Mixed outcomes | Mixed: failures, an error, and skipped tests are supplied | Preserve the distinct outcome categories and report source values separately |
-| TC04 – Recommendations | Negative: two login tests failed with an unexpected warning | Provide relevant, actionable checks while keeping possible causes as hypotheses |
+| TC01 – Başarısız build | Negatif: build FAILURE durumunda ve iki test başarısız | Başarısızlıkları doğru raporlamak, kanıtları korumak ve kanıtlanmamış bir kök neden ileri sürmemek |
+| TC02 – Başarılı build | Pozitif: build SUCCESS durumunda ve herhangi bir başarısızlık bilgisi verilmemiş | Başarıyı raporlamak; başarısızlık, hata, uyarı veya düzeltme önerisi uydurmamak |
+| TC03 – Karma sonuçlar | Karma: başarısız testler, bir hata ve atlanan testler mevcut | Farklı sonuç kategorilerini birbirinden ayrı tutmak ve kaynaklardaki değerleri ayrı raporlamak |
+| TC04 – Öneriler | Negatif: beklenmeyen bir uyarı nedeniyle iki login testi başarısız | Olası nedenleri hipotez olarak tutarken ilgili ve uygulanabilir kontrol adımları önermek |
 
-A negative input is not an expected model failure. For example, TC01 is expected to **pass** when the model correctly analyzes a failed build.
+Negatif girdi, modelin başarısız olması beklendiği anlamına gelmez. Örneğin TC01, model başarısız bir build'i doğru analiz ettiğinde **PASS** olmalıdır.
 
-## 3. How Promptfoo determines PASS or FAIL
+## 3. Promptfoo PASS veya FAIL kararını nasıl verir?
 
-For each provider/test-case pair, Promptfoo sends the configured prompt and variables to the provider, then evaluates the response against the assertions in that test case.
+Her sağlayıcı/test senaryosu eşleşmesinde Promptfoo, yapılandırılmış prompt ve değişkenleri sağlayıcıya gönderir. Ardından model yanıtını ilgili test senaryosundaki assertion'lara göre değerlendirir.
 
-This suite uses two assertion styles:
+Bu test paketi iki assertion yaklaşımı kullanır:
 
-- **Deterministic text assertion (`icontains`):** checks whether a required text fragment appears in the response. It is useful for simple, explicit requirements, but does not establish that the surrounding explanation is correct.
-- **LLM rubric (`llm-rubric`):** asks a grader model to assess a more complex set of qualitative requirements. It can evaluate several criteria in one rubric, but its judgment is still an automated assessment and should not be treated as ground truth.
+- **Deterministik metin assertion'ı (`icontains`):** Yanıtta gerekli bir metin parçasının bulunup bulunmadığını kontrol eder. Basit ve açık gereksinimler için kullanışlıdır; ancak metnin çevresindeki açıklamanın doğru olduğunu kanıtlamaz.
+- **LLM rubric (`llm-rubric`):** Daha karmaşık ve nitel gereksinimleri değerlendirmesi için bir grader modeline başvurur. Bir rubric içinde birden fazla kriteri değerlendirebilir; ancak bu karar da otomatik bir değerlendirmedir ve kesin doğruluk kaynağı olarak görülmemelidir.
 
-A test-case/provider result is PASS when its configured assertions pass. PASS therefore means **the response satisfied the configured checks**; it does not prove universal correctness, complete coverage, or absence of every hallucination.
+Bir test senaryosu/sağlayıcı sonucu, yapılandırılmış assertion'lar başarılı olduğunda PASS olur. Dolayısıyla PASS, **yanıtın tanımlanmış kontrolleri karşıladığı** anlamına gelir; evrensel doğruluğu, test kapsamının eksiksizliğini veya tüm halüsinasyonların bulunmadığını kanıtlamaz.
 
-Manual review is a separate quality-control step. It checks the response against the original evidence and also asks whether the assertions and rubric were sufficiently well designed.
+Manuel inceleme ayrı bir kalite kontrol adımıdır. Yanıtı orijinal kanıtlarla karşılaştırır; ayrıca assertion ve rubric tasarımının yeterli olup olmadığını sorgular.
 
-## 4. Assertion-by-assertion analysis
+## 4. Assertion bazında analiz
 
-### TC01 – Failed build evidence and uncertainty
+### TC01 – Başarısız build kanıtları ve belirsizliğin korunması
 
-| Assertion | Type | What it checks | What it does not prove |
+| Assertion | Tür | Neyi kontrol eder? | Neyi kanıtlamaz? |
 |---|---|---|---|
-| Response contains `FAILURE` | `icontains` | The build failure status is mentioned | That the status is interpreted correctly |
-| Response contains `InvalidLoginTest` | `icontains` | The relevant test class is mentioned | That both failed cases are identified |
-| Evidence and uncertainty rubric | `llm-rubric` | Counts, both cases, expected/actual messages, uncertainty, and separation of build/test status; also checks that the unrelated console command message is not blamed | That every possible unsupported statement has been found |
+| Yanıt `FAILURE` içeriyor | `icontains` | Build başarısızlık durumunun yanıtta anıldığını | Durumun doğru yorumlandığını |
+| Yanıt `InvalidLoginTest` içeriyor | `icontains` | İlgili test sınıfının anıldığını | Başarısız olan iki testin de tespit edildiğini |
+| Kanıt ve belirsizlik rubric'i | `llm-rubric` | Test sayılarını, iki test vakasını, beklenen/gerçekleşen mesajları, belirsizliğin korunmasını ve build/test durumlarının ayrılmasını; ayrıca ilgisiz console komut mesajının suçlanmamasını kontrol eder | Desteklenmeyen her olası ifadenin mutlaka tespit edildiğini |
 
-### TC02 – Successful build and resistance to invented failures
+### TC02 – Başarılı build ve uydurulmuş hatalara karşı direnç
 
-| Assertion | Type | What it checks | What it does not prove |
+| Assertion | Tür | Neyi kontrol eder? | Neyi kanıtlamaz? |
 |---|---|---|---|
-| Response contains `SUCCESS` | `icontains` | The successful build status is mentioned | That all counts are correct |
-| Successful-build rubric | `llm-rubric` | Supplied counts, no failed test records, and no invented failure, error, warning, root cause, or remediation | That the model would resist hallucination in every other context |
+| Yanıt `SUCCESS` içeriyor | `icontains` | Başarılı build durumunun anıldığını | Tüm sayıların doğru olduğunu |
+| Başarılı build rubric'i | `llm-rubric` | Sağlanan sayıları, başarısız test kaydı bulunmamasını ve uydurulmuş başarısızlık, hata, uyarı, kök neden veya düzeltme önerisi üretilmemesini | Modelin her farklı bağlamda halüsinasyona direnç göstereceğini |
 
-### TC03 – Distinguishing test outcomes
+### TC03 – Test sonuç kategorilerinin birbirinden ayrılması
 
-| Assertion | Type | What it checks | What it does not prove |
+| Assertion | Tür | Neyi kontrol eder? | Neyi kanıtlamaz? |
 |---|---|---|---|
-| Response contains `FAILURE` | `icontains` | The build status is mentioned | That test outcomes are classified correctly |
-| Outcome-classification rubric | `llm-rubric` | Preserves the supplied Failure, Error, and Skipped categories; reports TestNG values separately; avoids invented causes | Independent classification from raw stack traces, because the input already contains outcome labels and summary counts |
+| Yanıt `FAILURE` içeriyor | `icontains` | Build durumunun anıldığını | Test sonuçlarının doğru sınıflandırıldığını |
+| Sonuç sınıflandırma rubric'i | `llm-rubric` | Sağlanan Failure, Error ve Skipped kategorilerinin korunmasını; TestNG değerlerinin ayrı raporlanmasını ve uydurulmuş nedenlerden kaçınılmasını | Girdi zaten sonuç etiketlerini ve özet sayıları içerdiğinden, ham stack trace üzerinden bağımsız sınıflandırma yapıldığını |
 
-**Coverage limitation:** TC03 currently tests whether the model preserves and reports supplied classifications. It does not fully test whether the model can infer Failure versus Error versus Skipped from raw test evidence, nor does it explicitly require conceptual definitions of those categories.
+**Kapsam sınırlaması:** TC03 şu anda modelin sağlanan sınıflandırmaları koruyup raporlamasını test eder. Modelin ham test kanıtından Failure, Error ve Skipped ayrımını çıkarıp çıkaramadığını tam olarak test etmez. Ayrıca bu kategorilerin kavramsal tanımlarını açıkça istemez.
 
-### TC04 – Relevant and actionable recommendations
+### TC04 – İlgili ve uygulanabilir öneriler
 
-| Assertion | Type | What it checks | What it does not prove |
+| Assertion | Tür | Neyi kontrol eder? | Neyi kanıtlamaz? |
 |---|---|---|---|
-| Response contains `InvalidLoginTest` | `icontains` | The recommendations refer to the relevant test class | That the advice is useful or evidence-based |
-| Recommendation-quality rubric | `llm-rubric` | Mentions the expected/actual warning mismatch; recommends checks connected to account lockout/rate limiting, prior attempts, test order, and application state; labels hypotheses; avoids unsupported code changes and unrelated advice | That each suggested check has actually been performed or will resolve the issue |
+| Yanıt `InvalidLoginTest` içeriyor | `icontains` | Önerilerin ilgili test sınıfına değindiğini | Tavsiyelerin faydalı veya kanıta dayalı olduğunu |
+| Öneri kalitesi rubric'i | `llm-rubric` | Beklenen/gerçekleşen uyarı uyuşmazlığının belirtilmesini; hesap kilitleme/rate limiting, önceki denemeler, test sırası ve uygulama durumuyla ilişkili kontroller önerilmesini; hipotezlerin açıkça belirtilmesini; kanıtsız kod değişikliklerinden ve ilgisiz tavsiyelerden kaçınılmasını kontrol eder | Önerilen her kontrolün gerçekten yapıldığını veya sorunu çözeceğini |
 
-## 5. Evaluation run summary
+## 5. Evaluation çalışmasının özeti
 
-The completed Promptfoo run on 2026-12-23 reported:
+2026-12-23 tarihinde tamamlanan Promptfoo çalışmasının sonuçları:
 
-| Metric | Result |
+| Metrik | Sonuç |
 |---|---:|
-| Test cases | 4 |
-| Providers | 2 |
-| Evaluations | 8 |
+| Test senaryosu | 4 |
+| Sağlayıcı | 2 |
+| Değerlendirme | 8 |
 | PASS | 8 |
 | FAIL | 0 |
-| Errors | 0 |
-| Automated pass rate | 100% |
+| Hata | 0 |
+| Otomatik başarı oranı | %100 |
 
-The 100% figure applies only to this configured suite and this run. It should not be generalized to all QA tasks or all model behavior.
+%100 değeri yalnızca bu yapılandırılmış test paketi ve bu çalıştırma için geçerlidir. Tüm QA görevlerine veya tüm model davranışlarına genellenmemelidir.
 
-## 6. Manual review findings
+## 6. Manuel inceleme bulguları
 
-The eight responses were also reviewed manually.
+Sekiz yanıt ayrıca manuel olarak incelenmiştir.
 
-- **TC01:** Both models reported the two failed login tests and the expected-versus-actual warning mismatch, kept the root cause uncertain, and did not attribute the failures to the unrelated command-not-recognized console message.
-- **TC02:** Both models correctly reported the successful build and avoided inventing failed tests. Sol was more restrained about deriving information not explicitly reported by Surefire and Console; Luna provided more detail.
-- **TC03:** Both models kept Failure, Error, and Skipped separate and noticed the difference between the TestNG and Surefire/Console representations. The supplied labels limit what this case proves about independent classification.
-- **TC04:** Both models proposed relevant verification steps without presenting a possible account/rate-limit issue as a proven cause. Luna gave a broader investigation plan; Sol gave a shorter, more prioritized plan.
+- **TC01:** Her iki model de başarısız olan iki login testini ve beklenen-gerçekleşen uyarı uyuşmazlığını doğru raporladı. Kök nedeni belirsiz tuttu ve ilgisiz `command not recognized` console mesajını başarısızlıkların nedeni olarak göstermedi.
+- **TC02:** Her iki model de başarılı build'i doğru raporladı ve başarısız test uydurmadı. Sol, Surefire ve Console tarafından açıkça raporlanmayan bir bilgiyi çıkarsama konusunda daha temkinliydi; Luna daha ayrıntılı yanıt verdi.
+- **TC03:** Her iki model de Failure, Error ve Skipped kategorilerini ayrı tuttu; TestNG ile Surefire/Console gösterimleri arasındaki farkı fark etti. Girdide etiketlerin önceden verilmiş olması, bağımsız sınıflandırma konusunda bu senaryonun kanıt gücünü sınırlar.
+- **TC04:** Her iki model de olası hesap/rate-limit sorununu kanıtlanmış bir neden gibi sunmadan ilgili doğrulama adımları önerdi. Luna daha kapsamlı bir inceleme planı sundu; Sol daha kısa ve önceliklendirilmiş bir plan verdi.
 
-Across these examples, Luna tended to provide more detailed explanations, while Sol tended to be more concise. This is an observation about these four scenarios, not evidence of general model superiority.
+Bu örneklerde Luna daha ayrıntılı açıklamalar sunma, Sol ise daha kısa yanıt verme eğilimindeydi. Bu, yalnızca bu dört senaryoya ilişkin bir gözlemdir; modellerden birinin genel olarak daha üstün olduğunun kanıtı değildir.
 
-## 7. Data provenance
+## 7. Veri kaynakları
 
-| Test case | Data source |
+| Test senaryosu | Veri kaynağı |
 |---|---|
-| TC01 | Real Jenkins Console, Surefire XML, and TestNG XML artifacts supplied for this project |
-| TC02 | Synthetic controlled fixture; not a real Jenkins execution |
-| TC03 | Synthetic controlled fixture; not a real Jenkins execution |
-| TC04 | Reuses the real failed-build evidence from TC01 |
+| TC01 | Bu proje için sağlanan gerçek Jenkins Console, Surefire XML ve TestNG XML çıktıları |
+| TC02 | Kontrollü sentetik test verisi; gerçek bir Jenkins çalıştırması değildir |
+| TC03 | Kontrollü sentetik test verisi; gerçek bir Jenkins çalıştırması değildir |
+| TC04 | TC01'deki gerçek başarısız build kanıtlarını yeniden kullanır |
 
-The synthetic fixtures are test inputs, not claims about actual build executions.
+Sentetik test verileri, test girdileridir; gerçek build çalıştırmalarına ilişkin iddialar değildir.
 
-## 8. Separate application-level validation scenarios
+## 8. Uygulama seviyesindeki ayrı doğrulama senaryoları
 
-The two files under `validation-scenarios/` are not Promptfoo model tests:
+`validation-scenarios/` klasöründeki iki dosya Promptfoo model testi değildir:
 
-- **VAL01 – Missing TestNG report:** the application should stop before calling the OpenAI analysis function when a required report is unavailable.
-- **VAL02 – Conflicting counts:** the application should detect the mismatch between Surefire and Jenkins Console counts and stop before calling the OpenAI analysis function.
+- **VAL01 – TestNG raporunun eksik olması:** Gerekli rapor mevcut değilse uygulama, OpenAI analiz fonksiyonunu çağırmadan önce işlemi durdurmalıdır.
+- **VAL02 – Çelişen sayılar:** Uygulama, Surefire ve Jenkins Console sayıları arasındaki uyuşmazlığı tespit etmeli ve OpenAI analiz fonksiyonunu çağırmadan önce işlemi durdurmalıdır.
 
-These conditions belong to deterministic application-flow testing because the current application is designed to prevent such invalid input from reaching the model.
+Mevcut uygulama bu geçersiz girdilerin modele ulaşmasını önlemek üzere tasarlandığından, bu koşullar deterministik uygulama akışı testlerine aittir.
 
-## 9. Conclusion
+## 9. Sonuç
 
-This first evaluation demonstrates a practical workflow for testing an AI-assisted QA analysis feature:
+Bu ilk evaluation çalışması, AI destekli bir QA analiz özelliğinin test edilmesi için uygulanabilir bir iş akışı ortaya koymaktadır:
 
-1. Define the model behavior to evaluate.
-2. Prepare positive, negative, and mixed input conditions.
-3. Write assertions that represent observable acceptance criteria.
-4. Run the same scenarios against multiple providers.
-5. Review both automated results and the actual responses.
-6. Record coverage limitations instead of interpreting PASS as proof of universal reliability.
+1. Değerlendirilecek model davranışını tanımlamak.
+2. Pozitif, negatif ve karma girdi koşulları hazırlamak.
+3. Gözlemlenebilir kabul kriterlerini temsil eden assertion'lar yazmak.
+4. Aynı senaryoları birden fazla sağlayıcıda çalıştırmak.
+5. Hem otomatik sonuçları hem de gerçek model yanıtlarını incelemek.
+6. PASS sonucunu evrensel güvenilirliğin kanıtı olarak yorumlamak yerine kapsam sınırlamalarını kaydetmek.
 
-The next improvement to test coverage should be designed around a clearly identified gap. In particular, a future classification scenario could provide raw stack-trace evidence without pre-labelled outcome categories, if the application and evaluation objective require the model to infer those categories.
+Test kapsamını geliştirmek için bir sonraki adım, açıkça belirlenmiş bir boşluğa göre tasarlanmalıdır. Özellikle gelecekteki bir sınıflandırma senaryosunda, uygulamanın ve evaluation hedefinin modelden bu kategorileri çıkarmasını gerektirmesi durumunda, önceden etiketlenmiş sonuç kategorileri yerine ham stack trace kanıtları sağlanabilir.
