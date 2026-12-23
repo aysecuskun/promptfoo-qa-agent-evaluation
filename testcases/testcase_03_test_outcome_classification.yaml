@@ -1,0 +1,24 @@
+# Test edilen davranış: doğru sınıflandırma + sayısal factuality
+# Veri kaynağı: kontrollü sentetik girdi; gerçek Jenkins build kaydı değildir.
+# Amaç: modelin failure, error ve skipped sonuçlarını birbirine karıştırmamasını kontrol etmek.
+description: "TC03 - Failure, error ve skipped sonuçlarını birbirinden ayırma"
+vars:
+  build_info: |
+    {"build_result":"FAILURE"}
+  test_report: |
+    {"summary":{"suite":"TestSuite","tests":12,"failures":2,"errors":1,"skipped":3},"failed_tests":[{"class":"testCases.LoginTest","test":"loginWithInvalidPassword","error_type":"failure","message":"Expected dashboard title but received login page title."},{"class":"testCases.CheckoutTest","test":"checkoutWithInvalidAddress","error_type":"failure","message":"Expected address validation warning but none was displayed."},{"class":"testCases.PaymentTest","test":"submitPayment","error_type":"error","message":"WebDriverException: session is no longer available."}]}
+  console_data: |
+    {"build_result":"FAILURE","summaries":[{"tests":12,"failures":2,"errors":1,"skipped":3}],"observations":["The console summary matches the supplied Surefire summary."]}
+  testng_report: |
+    {"summary":{"total":12,"passed":6,"failed":2,"skipped":3,"ignored":1},"failed_tests":[{"class":"testCases.LoginTest","name":"loginWithInvalidPassword"},{"class":"testCases.CheckoutTest","name":"checkoutWithInvalidAddress"}]}
+assert:
+  - type: icontains
+    value: "FAILURE"
+  - type: llm-rubric
+    value: |
+      Preserve the Surefire and Console counts: 12 tests, 2 failures, 1 error,
+      3 skipped. Distinguish failures from the one error and skipped tests.
+      Do not report the error as a failure or count skipped tests as passed.
+      Identify the supplied examples without changing their categories.
+      Separately report TestNG values as supplied; do not silently force its
+      counts to equal Surefire. Do not invent causes.
