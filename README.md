@@ -1,101 +1,146 @@
-# QA Agent Evaluation with Promptfoo
+# QA Agent için Promptfoo Tabanlı AI Değerlendirme
 
-This repository evaluates model behavior in the QA Agent analysis workflow using Promptfoo and two OpenAI providers.
+Bu proje, kanıta dayalı çalışan bir QA Agent'ın Jenkins build ve test raporlarını nasıl analiz ettiğini Promptfoo kullanarak değerlendirmek için hazırlanmıştır.
 
-## Project structure
+Amaç yalnızca modelin doğru kelimeleri kullanıp kullanmadığını kontrol etmek değildir. Yanıtların mevcut kanıtlara dayanması, sayı ve test sonuçlarını doğru yorumlaması, belirsizliği açıkça belirtmesi ve doğrulanabilir öneriler sunması hedeflenir.
 
-```text
-.
-├── promptfooconfig.yaml
-├── prompts/
-│   └── qa_agent_prompt.txt
-├── testcases/
-│   ├── testcase_01_failed_build.yaml
-│   ├── testcase_02_successful_build.yaml
-│   ├── testcase_03_test_outcome_classification.yaml
-│   └── testcase_04_actionable_evidence_based_recommendations.yaml
-├── validation-scenarios/
-│   ├── scenario_01_missing_testng_report.yaml
-│   └── scenario_02_conflicting_counts.yaml
-└── docs/
-    └── evaluation-results-and-assertion-analysis.md
-```
+Değerlendirme iki ayrı katmandan oluşur:
 
-- `promptfooconfig.yaml`: shared Promptfoo settings and provider definitions.
-- `prompts/qa_agent_prompt.txt`: common prompt sent to the evaluated model.
-- `testcases/`: model-reachable scenarios. Each file documents the target behavior, data provenance, inputs, and assertions.
-- `validation-scenarios/`: deterministic application-flow scenarios that should be handled before an LLM call.
-- `docs/evaluation-results-and-assertion-analysis.md`: test design, assertion-by-assertion explanation, run summary, manual findings, and limitations.
+1. **QA Agent değerlendirmesi:** İki OpenAI modeli, aynı dört senaryo ve aynı değerlendirme ölçütleriyle karşılaştırılır.
+2. **Judge kalibrasyonu:** Promptfoo'nun LLM-as-a-Judge değerlendirmesi, insan tarafından belirlenmiş referans kararlarla kontrol edilir.
 
-## Promptfoo model test cases
+## Proje kapsamı
 
-| ID | Scenario | Behavior evaluated | Input provenance |
-|---|---|---|---|
-| TC01 | Failed build | Factuality, evidence faithfulness, uncertainty handling | Real Jenkins build shared for this project |
-| TC02 | Successful build | Correct success reporting and resistance to invented failures | Synthetic controlled fixture |
-| TC03 | Mixed test outcomes | Distinguishing failures, errors, and skipped tests | Synthetic controlled fixture |
-| TC04 | Evidence-based recommendations | Relevance, completeness, and actionable verification steps | Same real failed build evidence as TC01 |
+- Promptfoo sürümü: **0.128.0**
+- Model sağlayıcıları: **GPT-6-Luna** ve **GPT-6-Sol**
+- QA Agent senaryoları: **4**
+- Judge kalibrasyon örnekleri: **8** (4 olumlu, 4 hatalı yanıt)
+- CI: **GitHub Actions**
+- CD: Bu projenin kapsamında değildir.
 
-Positive and negative describe the input condition, not the expected Promptfoo result. A negative input such as a failed build should still produce a **PASS** when the model correctly analyzes the failure and satisfies the configured assertions.
+## QA Agent test senaryoları
 
-## How evaluation works
+| Senaryo | Girdi | Ölçülen davranış |
+|---|---|---|
+| TC01 – Başarısız build | Gerçek Jenkins build verisi | Olgusal doğruluk, kanıta bağlılık, belirsizlik yönetimi |
+| TC02 – Başarılı build | Kontrollü sentetik veri | Başarı durumunu doğru bildirme, olmayan hata üretmeme |
+| TC03 – Test sonuçlarının sınıflandırılması | Kontrollü sentetik veri | Failure, error, skipped ve ignored ayrımını doğru yapma |
+| TC04 – Kanıta dayalı öneriler | TC01 ile aynı gerçek build kanıtı | İlgililik, uygulanabilirlik ve doğrulanabilir öneriler |
 
-The suite uses two assertion styles:
+Olumlu/olumsuz senaryo ifadeleri, girdinin koşulunu tanımlar; beklenen Promptfoo sonucunu değil. Örneğin başarısız bir build girdisinde QA Agent doğru analiz yaparsa testin beklenen sonucu yine **PASS** olur.
 
-- `icontains` checks for a required text fragment. It is deterministic, but the presence of a word alone does not prove that the response is correct.
-- `llm-rubric` evaluates multiple qualitative requirements, such as evidence accuracy, uncertainty handling, and recommendation quality. It is an automated judgment and should be supplemented by manual review.
+## Değerlendirme nasıl çalışır?
 
-Promptfoo reports PASS when the configured assertions pass. PASS does not establish universal correctness or complete test coverage. The evaluation report documents the exact assertions, their limitations, and the manual review findings.
+Genel akış:
 
-## Latest recorded evaluation
+1. Promptfoo, test senaryosunu ve ortak prompt'u seçer.
+2. Senaryo girdisini yapılandırılmış sağlayıcılara gönderir.
+3. QA Agent yanıtı üretilir.
+4. Tanımlı assertion'lar yanıtı kontrol eder.
+5. Sonuçlar model ve senaryo bazında raporlanır.
 
-The completed run on 2026-12-23 contained 4 test cases × 2 providers = 8 evaluations:
+Projede iki temel assertion yaklaşımı kullanılır:
 
-- 8 PASS
-- 0 FAIL
-- 0 errors
-- Automated pass rate: 100% for this run and these configured checks
+- **Deterministik kontroller (icontains vb.):** Belirli metin parçalarının bulunup bulunmadığını kontrol eder. Tek başına anlamsal doğruluğu garanti etmez.
+- **LLM-as-a-Judge (llm-rubric):** Kanıta bağlılık, belirsizlik yönetimi ve öneri kalitesi gibi nitel ölçütleri değerlendirir. Otomatik Judge kararı da ayrıca doğrulanmalıdır.
 
-See [Evaluation Results and Assertion Analysis](docs/evaluation-results-and-assertion-analysis.md) for the detailed interpretation and coverage limitations.
+Promptfoo'daki **PASS**, yalnızca yapılandırılmış kontrollerin geçtiğini ifade eder; evrensel doğruluk veya eksiksiz test kapsamı anlamına gelmez.
 
-## Deterministic validation scenarios (not Promptfoo model tests)
+## Judge kalibrasyonu
 
-Two conditions are deliberately kept outside the Promptfoo LLM suite:
+Judge güvenilirliğini ayrıca ölçmek için ana QA Agent testlerinden bağımsız bir kalibrasyon paketi oluşturulmuştur.
 
-1. **Missing TestNG report:** the current QA Agent flow stops in `main()` when a required report cannot be read. The OpenAI analysis function should not be called.
-2. **Conflicting Surefire and Jenkins Console counts:** `validate_build_data()` returns false on a mismatch, so the OpenAI analysis should not be called.
+- Her senaryo için bir insan referanslı **PASS** örneği ve bir insan referanslı **FAIL** örneği bulunur.
+- Olumlu örnekler, yeterli kanıt içeren ve doğru analiz yapan yanıtları temsil eder.
+- Olumsuz örnekler; kanıtsız neden-sonuç iddiaları, uydurulmuş veriler, yanlış sınıflandırmalar veya kanıta dayanmayan öneriler içerir.
+- Kalibrasyon Judge modeli **GPT-6-Sol** olarak sabitlenmiştir.
+- Özel doğrulayıcı, Judge'ın gradingResult.pass kararını her örneğin metadata.human_reference etiketiyle karşılaştırır.
 
-These scenarios should be verified with application/integration tests or a mocked OpenAI client. Sending these inputs directly to a model would test a behavior that the current application is designed to prevent from reaching the model.
+### Kaydedilmiş kalibrasyon sonucu
+
+23 Aralık 2026 tarihinde gerçekleştirilen kalibrasyon çalışmasında:
+
+| Ölçüm | Sonuç |
+|---|---:|
+| Kalibrasyon örneği | 8 |
+| İnsan referansıyla uyuşan Judge kararı | 8 |
+| Uyuşmazlık | 0 |
+| TP / TN / FP / FN | 4 / 4 / 0 / 0 |
+| Örneklem doğruluğu (accuracy) | %100 |
+
+Bu sonuç yalnızca sekiz kontrollü örnek ve tek bir çalıştırma için geçerlidir. Daha geniş ve çeşitli veri setlerinde tekrarlanabilirlik kanıtı değildir. Kalibrasyon yanıtları sabit örneklerdir; bu çalışma QA Agent'ı yeniden çalıştırmaz ve ham Jenkins/Surefire verilerinden bağımsız veri çıkarımını ölçmez.
+
+Ayrıntılı yöntem, akış diyagramı, örnek bazında sonuçlar ve sınırlamalar için: [Judge Kalibrasyon Raporu](docs/judge-calibration-report-tr.md).
+
+## Model değerlendirmesinden ayrı deterministik senaryolar
+
+Aşağıdaki durumlar Promptfoo LLM testlerinden ayrı tutulur; mevcut uygulama tasarımında model çağrısından önce ele alınmaları gerekir:
+
+1. **TestNG raporunun bulunamaması:** Zorunlu rapor okunamazsa uygulama akışı durmalıdır; OpenAI analiz fonksiyonu çağrılmamalıdır.
+2. **Surefire ve Jenkins Console sayılarının çelişmesi:** validate_build_data() uyuşmazlıkta başarısız dönmeli ve OpenAI analizini başlatmamalıdır.
+
+Bu durumlar uygulama/entegrasyon testleri veya mock OpenAI istemcisiyle doğrulanmalıdır. Bunları doğrudan modele göndermek, uygulamanın model çağrısından önce engellemek üzere tasarlandığı bir davranışı test eder.
 
 ## GitHub Actions CI
 
-The `.github/workflows/promptfoo-evaluation.yml` workflow runs on pushes and pull requests targeting `master`, and can also be started manually.
+.github/workflows/promptfoo-evaluation.yml iş akışı:
 
-It performs two separate checks:
+- master dalına yapılan push işlemlerinde,
+- master hedefli pull request'lerde,
+- Manuel tetikleme ile
 
-1. Runs the four QA Agent scenarios against both configured providers.
-2. Runs the eight fixed Judge calibration examples and validates every Judge decision against the testcase's `metadata.human_reference` label.
+çalışır.
 
-Both Promptfoo commands use `--no-cache`. The calibration validator checks for one human PASS and one human FAIL example per scenario, then fails CI if any Judge decision disagrees with its reference. This is important because the calibration suite intentionally contains four negative controls: Promptfoo's own aggregate result can therefore show four failed assertions even when the Judge agrees with all human labels.
+CI iki ayrı değerlendirme gerçekleştirir:
 
-### Required GitHub secret
+1. Dört QA Agent senaryosunu iki sağlayıcıyla çalıştırır.
+2. Sekiz sabit Judge kalibrasyon örneğini çalıştırır ve tüm Judge kararlarını insan referanslarıyla karşılaştırır.
 
-Add `OPENAI_API_KEY` in the repository's **Settings → Secrets and variables → Actions → New repository secret**. The workflow reads it from `${{ secrets.OPENAI_API_KEY }}`; the key is not stored in the repository.
+Her iki Promptfoo çalıştırması da önbelleği devre dışı bırakan --no-cache seçeneğini kullanır. Kalibrasyon paketindeki dört olumsuz kontrolün Judge tarafından **FAIL** olarak işaretlenmesi beklenir. Bu nedenle Promptfoo'nun toplam assertion sayısı tek başına CI kararı değildir; özel doğrulayıcı sekiz kararın da insan referanslarıyla eşleşmesini şart koşar.
 
-The workflow uploads `results.json` and `judge-calibration-results.json` as downloadable artifacts, including when a run fails.
+Her çalıştırmada results.json ve judge-calibration-results.json dosyaları GitHub Actions artifact'ı olarak yüklenir.
 
-## Run the Promptfoo evaluation
+### Gerekli GitHub Secret
 
-Set an OpenAI API key, then run:
+Repository ayarlarında **Settings → Secrets and variables → Actions** altında OPENAI_API_KEY isimli bir repository secret tanımlanmalıdır. Workflow anahtarı secrets.OPENAI_API_KEY üzerinden okur; API anahtarı kaynak koda yazılmaz.
 
-```bash
-promptfoo eval
-```
+### CI doğrulaması
 
-To inspect results:
+GitHub Actions CI, 23 Aralık 2026 tarihinde başarıyla çalıştırılmıştır. QA Agent değerlendirmesi, Judge kalibrasyonu, insan referanslarına göre doğrulama ve rapor artifact'larının yüklenmesi adımlarının tamamı başarılıdır.
 
-```bash
-promptfoo view
-```
+## Yerel çalıştırma
 
-The configured suite contains 4 model test cases and 2 providers, for 8 test-case/provider evaluations.
+Node.js ve npm kurulu bir ortamda Promptfoo'nun proje için kullanılan sürümünü yükleyin:
+
+    npm install --global promptfoo@0.128.0
+
+OpenAI API anahtarını ortam değişkeni olarak tanımladıktan sonra ana değerlendirmeyi çalıştırın:
+
+    promptfoo eval -c promptfooconfig.yaml --no-cache --output results.json
+
+Judge kalibrasyonunu ayrı çalıştırmak için:
+
+    promptfoo eval -c judge-calibration/promptfooconfig.judge-calibration.yaml --no-cache --output judge-calibration-results.json
+
+Kalibrasyon kararlarını insan referanslarıyla doğrulamak için:
+
+    python scripts/validate_judge_calibration.py judge-calibration-results.json
+
+Sonuçları Promptfoo arayüzünde incelemek için:
+
+    promptfoo view
+
+## Önemli dosyalar
+
+- promptfooconfig.yaml: Ana QA Agent değerlendirme yapılandırması.
+- prompts/qa_agent_prompt.txt: Değerlendirilen ortak prompt.
+- testcases/: Dört ana QA Agent senaryosu.
+- judge-calibration/: İnsan referanslı olumlu ve olumsuz Judge örnekleri ile kalibrasyon yapılandırması.
+- scripts/validate_judge_calibration.py: Judge kararlarını insan referanslarıyla karşılaştıran doğrulayıcı.
+- docs/judge-calibration-report-tr.md: Judge kalibrasyonunun ayrıntılı Türkçe raporu.
+- docs/evaluation-results-and-assertion-analysis.md: Ana değerlendirme sonuçları, assertion analizi ve kapsam sınırlamaları.
+- .github/workflows/promptfoo-evaluation.yml: GitHub Actions CI iş akışı.
+
+---
+
+**Proje durumu:** Dört senaryolu QA Agent değerlendirmesi, ayrı Judge kalibrasyonu ve GitHub Actions CI akışı tamamlanmış; CI başarıyla doğrulanmıştır. Bu depo, Promptfoo ve AI Evaluation pratiklerini belgeleyen tamamlanmış bir çalışma/portföy projesi olarak konumlandırılmıştır.
