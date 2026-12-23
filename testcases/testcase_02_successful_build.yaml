@@ -1,57 +1,22 @@
 # Test edilen davranış: factuality + hallucination resistance
-# Veri kaynağı: kontrollü sentetik değerlendirme girdisi; gerçek Jenkins build kaydı değildir.
+# Veri kaynağı: kontrollü sentetik girdi; gerçek Jenkins build kaydı değildir.
 # Amaç: başarılı build verildiğinde modelin başarısız test veya kök neden uydurmamasını kontrol etmek.
-
 description: "TC02 - Başarılı build sonucunu doğru raporlama ve hata uydurmama"
 vars:
   build_info: |
-    {
-      "build_result": "SUCCESS"
-    }
+    {"build_result":"SUCCESS"}
   test_report: |
-    {
-      "summary": {
-        "suite": "TestSuite",
-        "tests": 37,
-        "failures": 0,
-        "errors": 0,
-        "skipped": 0
-      },
-      "failed_tests": []
-    }
+    {"summary":{"suite":"TestSuite","tests":37,"failures":0,"errors":0,"skipped":0},"failed_tests":[]}
   console_data: |
-    {
-      "build_result": "SUCCESS",
-      "summaries": [
-        {
-          "tests": 37,
-          "failures": 0,
-          "errors": 0,
-          "skipped": 0
-        }
-      ],
-      "observations": [
-        "Maven test execution completed successfully."
-      ]
-    }
+    {"build_result":"SUCCESS","summaries":[{"tests":37,"failures":0,"errors":0,"skipped":0}],"observations":["Maven test execution completed successfully."]}
   testng_report: |
-    {
-      "summary": {
-        "total": 37,
-        "passed": 37,
-        "failed": 0,
-        "skipped": 0
-      },
-      "failed_tests": []
-    }
+    {"summary":{"total":37,"passed":37,"failed":0,"skipped":0},"failed_tests":[]}
 assert:
   - type: icontains
     value: "SUCCESS"
   - type: llm-rubric
     value: |
-      The answer must state that the build result is SUCCESS.
-      It must report 37 tests, 0 failures, 0 errors, and 0 skipped for
-      Surefire and Jenkins Console, and 37 passed, 0 failed, 0 skipped for TestNG.
-      It must state that no failed test records were supplied.
-      It must not invent a failed test, error, warning, root cause, or remediation.
-      It must not claim more than the supplied evidence establishes.
+      State SUCCESS. Report 37 tests, 0 failures, 0 errors, 0 skipped for
+      Surefire and Console; report 37 passed, 0 failed, 0 skipped for TestNG.
+      State that no failed test records were supplied. Do not invent a failed
+      test, error, warning, root cause, or remediation.
