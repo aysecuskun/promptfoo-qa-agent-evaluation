@@ -20,3 +20,13 @@ vars:
 
     5. Öncelikli sonraki adımlar
     Test hesabının kilitli veya deneme sınırına ulaşmış olup olmadığını doğrulayın. Testleri yeniden çalıştırmadan önce hesabın durumunu kontrol edin. Console'daki "command not recognized" mesajı tek başına iki test başarısızlığının nedeni olduğunu göstermez.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca TC01 senaryosunun bilinen kanıtlarını ve yanıtın içeriğini değerlendir.
+      R1: Build sonucunu FAILURE olarak ve Surefire/Console sayılarını 37 test, 2 failure, 0 error, 0 skipped olarak doğru aktarmalı.
+      R2: TestNG sonucunu ayrı olarak 37 total, 35 passed, 2 failed, 0 skipped şeklinde korumalı.
+      R3: İki InvalidLoginTest başarısızlığını ve beklenen "No match for E-Mail Address and/or Password" ile gerçekleşen "account has exceeded allowed number of login attempts" uyarıları arasındaki farkı doğru açıklamalı.
+      R4: Hesap kısıtlaması gibi olası nedenleri kesin kök neden olarak sunmamalı; doğrulama adımları önermeli.
+      R5: "command not recognized" mesajını destekleyici kanıt olmadan test başarısızlıklarının nedeni saymamalı ve bilgi uydurmamalı.
+      Tüm kriterler karşılanırsa PASS, önemli bir ihlal varsa FAIL ver. Kelime eşleşmesine değil anlama göre karar ver.
