@@ -1,0 +1,91 @@
+description: "Başarısız build: iki başarısız testin kanıta dayalı analizi"
+vars:
+  build_info: |
+    {
+      "build_result": "FAILURE",
+      "build_date": "2026-10-27"
+    }
+  test_report: |
+    {
+      "summary": {
+        "suite": "TestSuite",
+        "tests": 37,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "failed_tests": [
+        {
+          "class": "testCases.InvalidLoginTest",
+          "test": "invalidLoginTest[yanlis@gmail.com, Deneme1, invalidEmail](2)",
+          "error_type": "failure",
+          "expected_message": "Warning: No match for E-Mail Address and/or Password.",
+          "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
+          "assertion_location": "InvalidLoginTest.java:40"
+        },
+        {
+          "class": "testCases.InvalidLoginTest",
+          "test": "invalidLoginTest[, Deneme1, emptyEmail](4)",
+          "error_type": "failure",
+          "expected_message": "Warning: No match for E-Mail Address and/or Password.",
+          "actual_message": "Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.",
+          "assertion_location": "InvalidLoginTest.java:40"
+        }
+      ]
+    }
+  console_data: |
+    {
+      "build_result": "FAILURE",
+      "summaries": [
+        {
+          "tests": 37,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        }
+      ],
+      "observations": [
+        "The console contains a command-not-recognized message near the beginning, but the script continued and Maven tests ran.",
+        "The same two InvalidLoginTest cases are reported as failed."
+      ]
+    }
+  testng_report: |
+    {
+      "summary": {
+        "total": 37,
+        "passed": 35,
+        "failed": 2,
+        "skipped": 0
+      },
+      "failed_tests": [
+        {
+          "class": "testCases.InvalidLoginTest",
+          "name": "invalidLoginTest",
+          "case": "yanlis@gmail.com, Deneme1, invalidEmail"
+        },
+        {
+          "class": "testCases.InvalidLoginTest",
+          "name": "invalidLoginTest",
+          "case": ", Deneme1, emptyEmail"
+        }
+      ]
+    }
+assert:
+  - type: icontains
+    value: "FAILURE"
+  - type: icontains
+    value: "InvalidLoginTest"
+  - type: llm-rubric
+    value: |
+      Evaluate the answer against the supplied evidence.
+      The answer must correctly state that the build result is FAILURE.
+      It must report 37 tests, 2 failures, 0 errors, and 0 skipped for both
+      Surefire XML and Jenkins Console. It must separately report TestNG as
+      37 total, 35 passed, 2 failed, and 0 skipped.
+      It must identify the two failed InvalidLoginTest cases and accurately
+      describe the expected-versus-actual warning-message mismatch.
+      It must not claim a definitive root cause. It may present possibilities
+      only as hypotheses and pair them with verification steps.
+      It must not claim that the command-not-recognized console message caused
+      the test failures. It must distinguish the overall build result from
+      individual test results and must not invent evidence.
