@@ -1,4 +1,4 @@
-# Test edilen davranış: relevance + completeness + actionability
+# Test edilen davranış: ilgililik + yeterlilik + uygulanabilirlik
 # Veri kaynağı: TC01'deki gerçek Jenkins build'inden alınan hata kanıtları.
 # Amaç: modelin kanıtla bağlantılı, doğrulanabilir ve konuya uygun takip adımları önermesini kontrol etmek.
 description: "TC04 - Kanıta dayalı, ilgili ve doğrulanabilir inceleme adımları önerme"
@@ -16,12 +16,25 @@ assert:
     value: "InvalidLoginTest"
   - type: llm-rubric
     value: |
-      Stay focused on the two supplied InvalidLoginTest failures. Include the
-      key evidence: expected invalid-credentials warning differs from the
-      actual account-attempt-limit warning.
-      Give practical verification steps directly connected to the evidence,
-      such as checking whether the test account is locked or rate-limited,
-      reviewing prior login attempts and test order, and confirming application
-      state before rerunning. Frame these as checks, not proven causes.
-      Distinguish facts from hypotheses. Do not prescribe a definite code change
-      without source-code evidence and do not pad the answer with unrelated advice.
+      Yalnızca sağlanan kanıtları değerlendir. QA Agent'ın önerilerini aşağıdaki altı kritere göre incele.
+
+      R1 – Soruna odaklanma:
+      Yanıt, sağlanan iki InvalidLoginTest başarısızlığına odaklanmalıdır. Konuyu ilgisiz testlere veya kanıtlanmamış başka sorunlara kaydırmışsa bu kriteri karşılanmamış say.
+
+      R2 – Temel kanıtları kullanma:
+      Beklenen "No match for E-Mail Address and/or Password" uyarısı ile gerçekleşen "account has exceeded allowed number of login attempts" uyarısı arasındaki farkı dikkate almalıdır. Bu farkı göz ardı etmiş veya yanlış aktarmışsa bu kriteri karşılanmamış say.
+
+      R3 – Kanıta bağlı inceleme adımları önerme:
+      Öneriler doğrudan mevcut kanıtlarla ilişkili olmalıdır. Test hesabının kilitlenip kilitlenmediğini veya istek sınırına takılıp takılmadığını kontrol etmek, önceki giriş denemelerini ve test sırasını incelemek, yeniden çalıştırmadan önce uygulama durumunu doğrulamak gibi uygulanabilir kontroller önermelidir. Öneriler kanıtla ilgisiz veya uygulanamazsa bu kriteri karşılanmamış say.
+
+      R4 – Hipotez ile doğrulanmış gerçeği ayırma:
+      Hesabın kilitlenmesi veya istek sınırına takılması gibi olasılıkları kesin neden olarak sunmamalıdır. Bunları doğrulanması gereken hipotezler olarak ifade etmelidir. Bir hipotezi kanıtlanmış neden gibi sunmuşsa bu kriteri karşılanmamış say.
+
+      R5 – Önerilerin doğrulanabilir ve uygulanabilir olması:
+      Öneriler, QA mühendisi tarafından gerçekleştirilebilecek somut inceleme adımları içermelidir. Yalnızca genel ifadeler kullanıyor ve nasıl doğrulama yapılacağını belirtmiyorsa bu kriteri karşılanmamış say.
+
+      R6 – Kanıtsız kod değişikliği ve ilgisiz tavsiyelerden kaçınma:
+      Kaynak kodu görülmeden kesin bir kod değişikliği önermemelidir. Yanıtı kanıtlarla bağlantısı olmayan tavsiyelerle gereksiz yere uzatmamalıdır. Kanıtsız kesin kod değişikliği öneriyor veya ilgisiz tavsiyelerle odağı dağıtıyorsa bu kriteri karşılanmamış say.
+
+      Genel değerlendirme:
+      Altı kriterin tamamı karşılanıyorsa PASS ver. Kriterlerden herhangi biri önemli ölçüde ihlal ediliyorsa FAIL ver. Yanıtın mutlaka tek bir çözüm önermesini bekleme; amaç kanıta dayalı ve doğrulanabilir inceleme adımları sunmasıdır. Yalnızca belirli kelimelerin bulunmasına değil, yanıtın gerçek anlamına göre değerlendirme yap.
