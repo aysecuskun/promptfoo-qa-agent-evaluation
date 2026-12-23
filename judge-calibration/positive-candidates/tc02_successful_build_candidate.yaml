@@ -1,0 +1,21 @@
+# Candidate only: do not add to the runnable calibration suite until a human labels it PASS.
+description: "TC02 - Candidate correct response | Human review pending"
+metadata:
+  testcase_id: TC02
+  human_reference: PENDING
+vars:
+  qa_agent_response: |
+    1. Genel durum
+    Jenkins build sonucu SUCCESS.
+
+    2. Kaynaklar arası sayısal karşılaştırma
+    Surefire ve Jenkins Console özetleri 37 test, 0 failure, 0 error ve 0 skipped gösteriyor. TestNG raporunda 37 toplam, 37 passed, 0 failed ve 0 skipped kaydı bulunuyor.
+
+    3. Başarısız testler ve doğrudan kanıtlar
+    Sağlanan Surefire ve TestNG verilerinde başarısız test kaydı bulunmuyor.
+
+    4. Olası nedenler ve doğrulama adımları
+    Sağlanan veriler başarılı bir test çalıştırmasına işaret ediyor. Ek bir hata veya kök neden iddiasını destekleyen kanıt bulunmuyor.
+
+    5. Öncelikli sonraki adımlar
+    Mevcut raporlara göre ek bir hata düzeltme adımı gerektiren bulgu yok. Build raporlarını kayıt altında tutabilirsiniz.
