@@ -1,0 +1,16 @@
+# Test edilen uygulama davranışı: eksik zorunlu raporda güvenli durma.
+# Bu bir LLM davranış testi değildir. qa_agent.py main() içinde rapor None ise
+# analyze_with_openai() çağrılmadan önce akış durdurulmalıdır.
+description: "VAL01 - TestNG raporu eksik olduğunda OpenAI çağrısı yapılmamalı"
+input_condition:
+  test_report: "available"
+  console_data: "available"
+  testng_report: "missing_or_unreadable"
+expected_application_behavior:
+  - "Eksik rapor açıkça bildirilir."
+  - "OpenAI analiz fonksiyonu çağrılmaz."
+  - "Modelden TestNG sonucu tahmin etmesi beklenmez."
+verification:
+  - "read_testng_report() None döndürür."
+  - "main() güvenli şekilde sonlanır."
+  - "analyze_with_openai() çağrı sayısı sıfırdır."
