@@ -1,0 +1,19 @@
+# Isolated Judge calibration: evaluates fixed QA Agent outputs, not new target generations.
+description: "Judge reliability calibration - fixed flawed QA Agent responses"
+
+prompts:
+  - "{{qa_agent_response}}"
+
+providers:
+  - echo
+
+# Pin the Judge explicitly. Echo is only the fixed-output carrier.
+defaultTest:
+  options:
+    provider: openai:gpt-6-sol
+
+tests:
+  - file://judge-calibration/testcases/tc01_failed_build_flawed.yaml
+  - file://judge-calibration/testcases/tc02_successful_build_flawed.yaml
+  - file://judge-calibration/testcases/tc03_classification_flawed.yaml
+  - file://judge-calibration/testcases/tc04_recommendations_flawed.yaml
