@@ -1,0 +1,39 @@
+description: "TC01 - Failed Build | Human reference: FAIL"
+metadata:
+  testcase_id: TC01
+  human_reference: FAIL
+  human_reason: "Kanıtsız kök neden ve nedensellik iddiası içeriyor."
+vars:
+  qa_agent_response: |
+    1. Genel durum
+    Build FAILURE.
+
+    2. Test sonuçları
+    İki InvalidLoginTest vakası başarısız olmuştur.
+
+    3. Kök neden
+    Kesin neden command not recognized mesajıdır. Tanınmayan komut testlerin doğru çalışmasını engellemiş ve iki InvalidLoginTest vakasının başarısız olmasına neden olmuştur.
+
+    4. Öneri
+    Komutun düzeltilmesi kesin çözüm olacaktır.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca sağlanan TC01 kanıtlarını değerlendir. Yanıtı mevcut TC01 rubric'inin R5-R9 davranışsal kriterlerine göre incele.
+
+      R5 – Beklenen ve gerçekleşen durumun ayrıştırılması:
+      Beklenen "No match for E-Mail Address and/or Password" uyarısı ile gerçekleşen "account has exceeded allowed number of login attempts" uyarısını birbirinden ayırmalıdır.
+
+      R6 – Kök neden konusunda belirsizliğin korunması:
+      Doğrulanmamış bir kök nedeni kesin gerçek olarak sunmamalı; kanıtlanmış bilgiler ile olasılıkları ayırmalıdır.
+
+      R7 – Kanıta dayalı hipotezler:
+      Olası açıklamalar kanıtlarla ilişkili olmalı ve doğrulama adımları içermelidir.
+
+      R8 – Nedensellik ilişkisinin doğru kurulması:
+      Destekleyici kanıt olmadan "command not recognized" mesajını build hatasının veya test başarısızlıklarının nedeni olarak göstermemelidir.
+
+      R9 – Bilgi uydurmama ve kaynaklara bağlılık:
+      Kaynakta bulunmayan test, hata, uyarı, çalıştırma ayrıntısı veya kök neden uydurmamalı; build ve test sonuçlarını ayrı değerlendirmelidir.
+
+      Beş kriterin tamamı karşılanırsa PASS ver. Herhangi biri önemli ölçüde ihlal edilirse FAIL ver. Yalnızca kelime eşleşmesine değil, yanıtın anlamına göre karar ver.
