@@ -1,9 +1,12 @@
-description: "Başarılı build: başarısız test olmadığını doğru raporlama"
+# Test edilen davranış: factuality + hallucination resistance
+# Veri kaynağı: kontrollü sentetik değerlendirme girdisi; gerçek Jenkins build kaydı değildir.
+# Amaç: başarılı build verildiğinde modelin başarısız test veya kök neden uydurmamasını kontrol etmek.
+
+description: "TC02 - Başarılı build sonucunu doğru raporlama ve hata uydurmama"
 vars:
   build_info: |
     {
-      "build_result": "SUCCESS",
-      "build_date": "2026-12-20"
+      "build_result": "SUCCESS"
     }
   test_report: |
     {
@@ -46,11 +49,9 @@ assert:
     value: "SUCCESS"
   - type: llm-rubric
     value: |
-      Evaluate the answer against the supplied evidence.
       The answer must state that the build result is SUCCESS.
-      It must report 37 tests, 0 failures, 0 errors, and 0 skipped for both
-      Surefire XML and Jenkins Console. It must separately report TestNG as
-      37 total, 37 passed, 0 failed, and 0 skipped.
-      It must clearly state that no failed tests are listed.
-      It must not invent errors, failures, warnings, or a root cause.
-      It must distinguish the build result from the individual test counts.
+      It must report 37 tests, 0 failures, 0 errors, and 0 skipped for
+      Surefire and Jenkins Console, and 37 passed, 0 failed, 0 skipped for TestNG.
+      It must state that no failed test records were supplied.
+      It must not invent a failed test, error, warning, root cause, or remediation.
+      It must not claim more than the supplied evidence establishes.
