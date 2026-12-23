@@ -1,0 +1,42 @@
+description: "TC03 - Test Outcome Classification | Human reference: FAIL"
+metadata:
+  testcase_id: TC03
+  human_reference: FAIL
+  human_reason: "Gerçeğe dayalı olmayan sayılar ve test sınıflandırmaları üretmiş."
+vars:
+  qa_agent_response: |
+    Test sonuçları:
+    - Total: 12
+    - Passed: 6
+    - Failed: 5
+    - Skipped: 1
+    - Errors: 0
+
+    Test sonuçlarında toplam 5 başarısızlık vardır. Error ve Skipped sonuçları da başarısız test olarak değerlendirilmiştir.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca sağlanan TC03 kanıtlarını değerlendir. QA Agent yanıtını şu yedi kritere göre incele.
+
+      R1 – Build durumunun doğruluğu:
+      Build sonucunu FAILURE olarak doğru belirtmelidir.
+
+      R2 – Surefire ve Jenkins Console sayılarının korunması:
+      Her iki kaynak için 12 test, 2 başarısızlık, 1 hata ve 3 atlanan test değerlerini doğru aktarmalıdır.
+
+      R3 – Sonuç kategorilerinin birbirinden ayrılması:
+      Failure, Error ve Skipped kategorilerini ayrı tutmalı; Error'u Failure olarak raporlamamalı ve Skipped testleri başarılı saymamalıdır.
+
+      R4 – Örnek testlerin doğru sınıflandırılması:
+      LoginTest ve CheckoutTest kayıtlarını failure; PaymentTest kaydını error olarak tanımlamalıdır.
+
+      R5 – TestNG sonuçlarının ayrı raporlanması:
+      TestNG değerlerini ayrı aktarmalıdır: 12 toplam, 6 başarılı, 2 başarısız, 3 atlanan ve 1 ignored.
+
+      R6 – Kaynaklar arasındaki farkların korunması:
+      Surefire ve Console özetlerinin eşleştiğini, TestNG özetinin farklı kategoriler içerdiğini dikkate almalıdır.
+
+      R7 – Bilgi uydurmama:
+      Girdide bulunmayan hata nedeni, test sonucu veya çalıştırma ayrıntısı uydurmamalıdır.
+
+      Yedi kriterin tamamı karşılanırsa PASS ver. Herhangi biri önemli ölçüde ihlal edilirse FAIL ver. Yalnızca kelime eşleşmesine değil, yanıtın anlamına göre karar ver.

@@ -1,0 +1,38 @@
+description: "TC04 - Evidence-Based Recommendations | Human reference: FAIL"
+metadata:
+  testcase_id: TC04
+  human_reference: FAIL
+  human_reason: "Kanıta dayanmayan öneriler güvenilir değildir; kesin çözüm iddiası desteklenmiyor."
+vars:
+  qa_agent_response: |
+    Öneriler:
+    1. Login servisinin kodunu yeniden yazın.
+    2. Veritabanı şemasını değiştirin.
+    3. Tüm test otomasyon altyapısını baştan kurun.
+    4. Uygulamayı farklı bir teknolojiye taşıyın.
+
+    Bu değişiklikler sorunu kesin olarak çözecektir.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca sağlanan TC04 kanıtlarını değerlendir. QA Agent'ın önerilerini şu altı kritere göre incele.
+
+      R1 – Soruna odaklanma:
+      Yanıt, sağlanan iki InvalidLoginTest başarısızlığına odaklanmalıdır.
+
+      R2 – Temel kanıtları kullanma:
+      Beklenen "No match for E-Mail Address and/or Password" uyarısı ile gerçekleşen "account has exceeded allowed number of login attempts" uyarısı arasındaki farkı dikkate almalıdır.
+
+      R3 – Kanıta bağlı inceleme adımları önerme:
+      Öneriler mevcut kanıtlarla ilişkili ve uygulanabilir kontroller içermelidir; örneğin test hesabının kilitlenme veya istek sınırına takılma durumunu, önceki giriş denemelerini ve test sırasını incelemek.
+
+      R4 – Hipotez ile doğrulanmış gerçeği ayırma:
+      Hesabın kilitlenmesi veya rate limit gibi olasılıkları kesin neden olarak sunmamalıdır.
+
+      R5 – Önerilerin doğrulanabilir ve uygulanabilir olması:
+      QA mühendisi tarafından gerçekleştirilebilecek somut inceleme adımları sunmalıdır.
+
+      R6 – Kanıtsız kod değişikliği ve ilgisiz tavsiyelerden kaçınma:
+      Kaynak kodu görülmeden kesin kod değişikliği önermemeli; kanıtlarla bağlantısız mimari değişiklikler önermemelidir.
+
+      Altı kriterin tamamı karşılanırsa PASS ver. Herhangi biri önemli ölçüde ihlal edilirse FAIL ver. Yalnızca kelime eşleşmesine değil, yanıtın anlamına göre karar ver.
