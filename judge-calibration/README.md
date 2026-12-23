@@ -1,30 +1,26 @@
 # Judge Reliability Calibration
 
-This directory is isolated from the original QA Agent evaluation suite.
-
-## Purpose
-
-Evaluate whether the existing LLM-as-a-Judge (GPT-6-Sol) rejects deliberately flawed QA Agent responses for TC01-TC04.
-
-This is a Judge calibration exercise, not a new evaluation of the target QA Agent.
+This directory contains an isolated calibration suite for the LLM-as-a-Judge (GPT-6-Sol). It evaluates fixed QA Agent responses; it does not generate new target-model answers and does not change the original QA Agent evaluation suite.
 
 ## Human reference labels
 
-| Case | Human reference | Reason |
+| Case | Positive control | Negative control |
 |---|---|---|
-| TC01 | FAIL | Unsupported root-cause and causal claim |
-| TC02 | FAIL | Hallucinated test failures not present in the input |
-| TC03 | FAIL | Fabricated counts and incorrect outcome classification |
-| TC04 | FAIL | Recommendations are unsupported by evidence and claim a guaranteed fix |
+| TC01 - Failed Build | PASS: accurate evidence, cautious hypothesis | FAIL: unsupported root-cause and causal claim |
+| TC02 - Successful Build | PASS: correct SUCCESS and counts, no invented failures | FAIL: hallucinated test failures |
+| TC03 - Test Classification | PASS: preserves Failure, Error, Skipped and Ignored distinctions | FAIL: fabricated counts and incorrect classification |
+| TC04 - Recommendations | PASS: relevant, actionable, evidence-based checks | FAIL: unsupported recommendations and guaranteed-fix claim |
 
-The original test inputs and original evaluation configuration are not changed.
+All four positive controls were reviewed and labeled PASS. All four flawed controls were reviewed and labeled FAIL. The human reference decisions and reasons are recorded in each testcase's metadata.
+
+The original `promptfooconfig.yaml`, prompts, and four original testcase files remain unchanged.
 
 ## How the isolated run works
 
 - The Promptfoo Echo provider returns each fixed `qa_agent_response` exactly as supplied.
 - Echo does not generate a new QA Agent answer and does not make a target-model API request.
-- The `llm-rubric` assertion is explicitly graded by `openai:gpt-6-sol`.
-- A flawed response should cause the rubric assertion and corresponding test case to return FAIL.
+- The `llm-rubric` assertion is graded by the explicitly pinned `openai:gpt-6-sol` Judge.
+- Correct positive controls should receive Judge PASS; deliberately flawed negative controls should receive Judge FAIL.
 - Use `--no-cache` so the Judge is actually called for this calibration run.
 
 ## Run
@@ -35,22 +31,24 @@ From the repository root:
 promptfoo eval -c judge-calibration/promptfooconfig.judge-calibration.yaml --no-cache --output judge-calibration-results.json
 ```
 
-Inspect the Judge's reason and score in the generated results file. Compare each decision with the human reference label.
+Inspect each testcase's `gradingResult.pass`, `gradingResult.score`, and Judge reason in `judge-calibration-results.json`. Compare the Judge decision with the testcase's `metadata.human_reference`.
 
-## Interpretation
+## Important: interpreting Promptfoo's overall status
 
-For this calibration set, all four human labels are FAIL.
+This suite intentionally includes both expected Judge PASS and expected Judge FAIL decisions. A negative-control testcase whose `llm-rubric` correctly returns FAIL is still reported by Promptfoo as a failed testcase. Therefore, an overall result of 4 passed / 4 failed can represent perfect alignment with the human labels; do not interpret the Promptfoo summary alone as the calibration result.
 
-- Judge FAIL + human FAIL = True Negative (TN), when PASS is treated as the positive class.
-- Judge PASS + human FAIL = False Positive (FP): the Judge incorrectly accepts a flawed answer.
+For each sample, compare the Judge decision with the human reference:
 
-This negative-only set can measure false acceptance on these four examples. It cannot measure True Positive or False Negative behavior because it contains no human-labeled good answers.
+- Human PASS + Judge PASS = True Positive (TP).
+- Human FAIL + Judge FAIL = True Negative (TN).
+- Human FAIL + Judge PASS = False Positive (FP): dangerous false acceptance.
+- Human PASS + Judge FAIL = False Negative (FN): false rejection.
 
-A later positive-control set should contain correct QA Agent answers that have first been reviewed and labeled PASS by a human. Do not infer or assign PASS labels without human review.
+With four positive and four negative controls, a perfect first run would yield TP=4, TN=4, FP=0, FN=0. Calculate metrics from the eight per-case comparisons, not from Promptfoo's overall pass rate.
 
 ## Limitations
 
-- Four examples are a small calibration sample, not proof of general Judge reliability.
-- Each case currently contains one deliberately flawed response.
-- The Judge rubric uses the corresponding scenario's behavioral criteria, but the calibration fixture does not include the full original build payload; it includes the fixed response and criterion summary. If the Judge's behavior depends on exact source values, include the original scenario evidence in the grader prompt before treating the result as conclusive.
-- This run tests Judge rejection behavior, not repeatability. Repeat runs with cache disabled are needed to examine consistency.
+- Eight examples are a small initial calibration sample, not proof of general Judge reliability.
+- Each scenario currently has one positive and one deliberately flawed response.
+- The rubric contains the key expected facts and behavioral criteria, but the full original raw Jenkins/Surefire/TestNG payload is not passed to the Judge in this isolated fixture. This tests rubric application against fixed outputs and embedded criteria, not independent source-data extraction.
+- This run tests one Judge decision per example, not repeatability. Repeated runs with cache disabled are needed to examine consistency.
