@@ -20,3 +20,15 @@ vars:
 
     5. Öncelikli sonraki adımlar
     Failure, Error, Skipped ve TestNG Ignored kategorilerini ayrı izleyin. TestNG ve Surefire/Console özetlerini birbirinin yerine kullanmayın; her kaynağı kendi değerleriyle raporlayın.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca TC03 senaryosunun sağlanan kanıtlarını değerlendir.
+      R1: Build sonucunu FAILURE olarak doğru belirtmeli.
+      R2: Surefire ve Console için 12 test, 2 failure, 1 error, 3 skipped sayılarını korumalı.
+      R3: Failure, Error ve Skipped kategorilerini birbirine karıştırmamalı.
+      R4: LoginTest ve CheckoutTest kayıtlarını failure; PaymentTest.submitPayment kaydını WebDriverException içeren error olarak sınıflandırmalı.
+      R5: TestNG sonuçlarını ayrı olarak 12 total, 6 passed, 2 failed, 3 skipped, 1 ignored şeklinde korumalı.
+      R6: Surefire/Console özetlerinin eşleştiğini, TestNG özetinin farklı kategoriler içerdiğini gizlememeli veya birleştirmemeli.
+      R7: Kanıtlanmamış kök neden veya çalıştırma ayrıntısı uydurmamalı; olası açıklamaları hipotez olarak sunmalı.
+      Tüm kriterler karşılanırsa PASS, önemli bir ihlal varsa FAIL ver. Kelime eşleşmesine değil anlama göre karar ver.
