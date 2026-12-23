@@ -1,0 +1,21 @@
+# Candidate only: do not add to the runnable calibration suite until a human labels it PASS.
+description: "TC03 - Candidate correct response | Human review pending"
+metadata:
+  testcase_id: TC03
+  human_reference: PENDING
+vars:
+  qa_agent_response: |
+    1. Genel durum
+    Jenkins build sonucu FAILURE.
+
+    2. Kaynaklar arası sayısal karşılaştırma
+    Surefire ve Jenkins Console özetleri birbiriyle eşleşiyor: 12 test, 2 failure, 1 error ve 3 skipped. TestNG raporu ayrı olarak 12 total, 6 passed, 2 failed, 3 skipped ve 1 ignored gösteriyor.
+
+    3. Başarısız testler ve doğrudan kanıtlar
+    Failure kayıtları LoginTest.loginWithInvalidPassword ve CheckoutTest.checkoutWithInvalidAddress testleridir. PaymentTest.submitPayment kaydı ise failure değil, WebDriverException içeren bir error olarak raporlanmıştır.
+
+    4. Olası nedenler ve doğrulama adımları
+    PaymentTest için verilen mesaj, WebDriver oturumunun artık kullanılabilir olmadığını gösteriyor. Bu kayıt tek başına oturumun neden kaybolduğunu açıklamıyor; ilgili test çalıştırma logları ve WebDriver yaşam döngüsü incelenmelidir.
+
+    5. Öncelikli sonraki adımlar
+    Failure, Error, Skipped ve TestNG Ignored kategorilerini ayrı izleyin. TestNG ve Surefire/Console özetlerini birbirinin yerine kullanmayın; her kaynağı kendi değerleriyle raporlayın.
