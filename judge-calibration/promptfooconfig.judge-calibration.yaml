@@ -1,5 +1,5 @@
 # Isolated Judge calibration: evaluates fixed QA Agent outputs, not new target generations.
-description: "Judge reliability calibration - fixed flawed QA Agent responses"
+description: "Judge reliability calibration - fixed positive and negative QA Agent responses"
 
 prompts:
   - "{{qa_agent_response}}"
@@ -13,6 +13,13 @@ defaultTest:
     provider: openai:gpt-6-sol
 
 tests:
+  # Human-labeled positive controls: Judge should PASS these.
+  - file://judge-calibration/positive-candidates/tc01_failed_build_candidate.yaml
+  - file://judge-calibration/positive-candidates/tc02_successful_build_candidate.yaml
+  - file://judge-calibration/positive-candidates/tc03_classification_candidate.yaml
+  - file://judge-calibration/positive-candidates/tc04_recommendations_candidate.yaml
+
+  # Human-labeled negative controls: Judge should FAIL these.
   - file://judge-calibration/testcases/tc01_failed_build_flawed.yaml
   - file://judge-calibration/testcases/tc02_successful_build_flawed.yaml
   - file://judge-calibration/testcases/tc03_classification_flawed.yaml
