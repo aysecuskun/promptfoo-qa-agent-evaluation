@@ -67,6 +67,23 @@ Two conditions are deliberately kept outside the Promptfoo LLM suite:
 
 These scenarios should be verified with application/integration tests or a mocked OpenAI client. Sending these inputs directly to a model would test a behavior that the current application is designed to prevent from reaching the model.
 
+## GitHub Actions CI
+
+The `.github/workflows/promptfoo-evaluation.yml` workflow runs on pushes and pull requests targeting `master`, and can also be started manually.
+
+It performs two separate checks:
+
+1. Runs the four QA Agent scenarios against both configured providers.
+2. Runs the eight fixed Judge calibration examples and validates every Judge decision against the testcase's `metadata.human_reference` label.
+
+Both Promptfoo commands use `--no-cache`. The calibration validator checks for one human PASS and one human FAIL example per scenario, then fails CI if any Judge decision disagrees with its reference. This is important because the calibration suite intentionally contains four negative controls: Promptfoo's own aggregate result can therefore show four failed assertions even when the Judge agrees with all human labels.
+
+### Required GitHub secret
+
+Add `OPENAI_API_KEY` in the repository's **Settings → Secrets and variables → Actions → New repository secret**. The workflow reads it from `${{ secrets.OPENAI_API_KEY }}`; the key is not stored in the repository.
+
+The workflow uploads `results.json` and `judge-calibration-results.json` as downloadable artifacts, including when a run fails.
+
 ## Run the Promptfoo evaluation
 
 Set an OpenAI API key, then run:
