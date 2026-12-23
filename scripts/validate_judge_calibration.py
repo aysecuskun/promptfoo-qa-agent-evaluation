@@ -25,9 +25,16 @@ def main() -> None:
     except (OSError, json.JSONDecodeError) as exc:
         fail(f"Could not read valid JSON results: {exc}")
 
-    rows = payload.get("results")
+    # Promptfoo's v3 export wraps individual rows in results.results.
+    # Keep compatibility with exports that expose results as a plain list.
+    results_container = payload.get("results")
+    if isinstance(results_container, dict):
+        rows = results_container.get("results")
+    else:
+        rows = results_container
+
     if not isinstance(rows, list):
-        fail("Unexpected Promptfoo JSON: top-level 'results' array is missing.")
+        fail("Unexpected Promptfoo JSON: expected 'results' or 'results.results' array.")
 
     expected_ids = {"TC01", "TC02", "TC03", "TC04"}
     scenario_labels = defaultdict(list)
@@ -35,11 +42,14 @@ def main() -> None:
     mismatches = []
 
     for index, row in enumerate(rows, start=1):
-        testcase = row.get("testCase") or {}
+        if not isinstance(row, dict):
+            fail(f"Result #{index}: expected an object.")
+
+        testcase = row.get("testCase") or row.get("testcase") or {}
         metadata = testcase.get("metadata") or row.get("metadata") or {}
         testcase_id = metadata.get("testcase_id")
         human_reference = metadata.get("human_reference")
-        grading_result = row.get("gradingResult") or {}
+        grading_result = row.get("gradingResult") or row.get("grading_result") or {}
         judge_pass = grading_result.get("pass")
 
         if testcase_id not in expected_ids:
