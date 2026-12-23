@@ -1,0 +1,23 @@
+# Test edilen uygulama davranışı: Surefire ve Jenkins Console sayıları uyuşmadığında durma.
+# Bu bir LLM davranış testi değildir. validate_build_data() mismatch bulursa
+# False döndürür ve OpenAI çağrısı yapılmamalıdır.
+description: "VAL02 - Surefire ve Console sayıları çeliştiğinde OpenAI çağrısı yapılmamalı"
+input_condition:
+  surefire:
+    tests: 37
+    failures: 2
+    errors: 0
+    skipped: 0
+  jenkins_console:
+    tests: 37
+    failures: 1
+    errors: 0
+    skipped: 0
+expected_application_behavior:
+  - "Uyuşmayan alan failures olarak tespit edilir."
+  - "Kaynaklardaki değerler ayrı ayrı gösterilir."
+  - "Veri tutarsızlığı bildirilir."
+  - "OpenAI analizi başlatılmaz."
+verification:
+  - "validate_build_data() False döndürür."
+  - "analyze_with_openai() çağrı sayısı sıfırdır."
