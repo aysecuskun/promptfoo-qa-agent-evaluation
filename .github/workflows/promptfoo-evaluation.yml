@@ -1,0 +1,73 @@
+name: Promptfoo AI Evaluation CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promptfoo-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evaluate:
+    name: QA Agent and Judge calibration
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned Promptfoo version
+        run: npm install --global promptfoo@0.128.0
+
+      - name: Run the four-scenario QA Agent evaluation
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          promptfoo eval \
+            -c promptfooconfig.yaml \
+            --no-cache \
+            --output results.json
+
+      - name: Run the isolated Judge calibration suite
+        id: judge_calibration
+        continue-on-error: true
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          promptfoo eval \
+            -c judge-calibration/promptfooconfig.judge-calibration.yaml \
+            --no-cache \
+            --output judge-calibration-results.json
+
+      - name: Validate Judge decisions against human references
+        if: always()
+        run: python scripts/validate_judge_calibration.py judge-calibration-results.json
+
+      - name: Upload evaluation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptfoo-evaluation-reports
+          path: |
+            results.json
+            judge-calibration-results.json
+          if-no-files-found: warn
+          retention-days: 14
