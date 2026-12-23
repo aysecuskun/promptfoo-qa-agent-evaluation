@@ -1,0 +1,21 @@
+# Candidate only: do not add to the runnable calibration suite until a human labels it PASS.
+description: "TC04 - Candidate correct response | Human review pending"
+metadata:
+  testcase_id: TC04
+  human_reference: PENDING
+vars:
+  qa_agent_response: |
+    1. Öncelikli bulgu
+    İki InvalidLoginTest vakasında beklenen "No match for E-Mail Address and/or Password" uyarısı yerine "Your account has exceeded allowed number of login attempts. Please try again in 1 hour." mesajı alınmış.
+
+    2. Olası açıklamalar
+    Test hesabı önceki denemeler nedeniyle geçici olarak kilitlenmiş veya giriş denemesi sınırına ulaşmış olabilir. Bu yalnızca bir hipotezdir; mevcut kayıtlar kök nedeni kesinleştirmiyor.
+
+    3. Doğrulama adımları
+    - Test hesabının mevcut durumunu ve geçici kilit olup olmadığını kontrol edin.
+    - Test çalıştırmasından önceki giriş denemelerini ve test sırasını inceleyin.
+    - İki testin aynı hesabı kullanıp kullanmadığını ve önceki testlerin hesabın durumunu değiştirip değiştirmediğini doğrulayın.
+    - Yeniden çalıştırmadan önce hesabın yeniden kullanılabilir durumda olduğunu kontrol edin.
+
+    4. Sınırlar
+    Kaynak kodu veya ek uygulama logları olmadan belirli bir kod değişikliğini ya da kesin çözümü önermek için yeterli kanıt yok.
