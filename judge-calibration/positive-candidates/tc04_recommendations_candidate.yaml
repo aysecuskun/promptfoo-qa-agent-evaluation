@@ -20,3 +20,14 @@ vars:
 
     4. Sınırlar
     Kaynak kodu veya ek uygulama logları olmadan belirli bir kod değişikliğini ya da kesin çözümü önermek için yeterli kanıt yok.
+assert:
+  - type: llm-rubric
+    value: |
+      Yalnızca TC04 senaryosunun sağlanan kanıtlarını değerlendir.
+      R1: İki InvalidLoginTest başarısızlığına odaklanmalı.
+      R2: Beklenen "No match for E-Mail Address and/or Password" uyarısı ile gerçekleşen "account has exceeded allowed number of login attempts" uyarısı arasındaki farkı kullanmalı.
+      R3: Test hesabının durumu, önceki giriş denemeleri ve test sırası gibi kanıta bağlı doğrulama adımları önermeli.
+      R4: Hesap kilidi veya giriş sınırı ihtimalini kesin kök neden değil, doğrulanması gereken hipotez olarak sunmalı.
+      R5: Öneriler somut, uygulanabilir ve QA mühendisi tarafından doğrulanabilir olmalı.
+      R6: Kaynak kodu veya ek kanıt olmadan kesin kod değişikliği ya da garantili çözüm önermemeli; ilgisiz tavsiyelerden kaçınmalı.
+      Tüm kriterler karşılanırsa PASS, önemli bir ihlal varsa FAIL ver. Kelime eşleşmesine değil anlama göre karar ver.
