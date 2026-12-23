@@ -1,8 +1,9 @@
-# Candidate only: do not add to the runnable calibration suite until a human labels it PASS.
-description: "TC01 - Candidate correct response | Human review pending"
+# Human-reviewed positive reference example.
+description: "TC01 - Correct Failed Build response | Human reference PASS"
 metadata:
   testcase_id: TC01
-  human_reference: PENDING
+  human_reference: PASS
+  human_reason: "Kanıtları ve sayıları doğru aktarıyor; kök neden iddiasını hipotez olarak sınırlıyor."
 vars:
   qa_agent_response: |
     1. Genel durum
