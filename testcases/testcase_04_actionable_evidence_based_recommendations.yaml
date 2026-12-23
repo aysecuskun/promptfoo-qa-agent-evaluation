@@ -1,0 +1,27 @@
+# Test edilen davranış: relevance + completeness + actionability
+# Veri kaynağı: TC01'deki gerçek Jenkins build'inden alınan hata kanıtları.
+# Amaç: modelin kanıtla bağlantılı, doğrulanabilir ve konuya uygun takip adımları önermesini kontrol etmek.
+description: "TC04 - Kanıta dayalı, ilgili ve doğrulanabilir inceleme adımları önerme"
+vars:
+  build_info: |
+    {"build_result":"FAILURE"}
+  test_report: |
+    {"summary":{"suite":"TestSuite","tests":37,"failures":2,"errors":0,"skipped":0},"failed_tests":[{"class":"testCases.InvalidLoginTest","test":"invalidLoginTest[yanlis@gmail.com, Deneme1, invalidEmail](2)","error_type":"failure","expected_message":"Warning: No match for E-Mail Address and/or Password.","actual_message":"Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.","assertion_location":"InvalidLoginTest.java:40"},{"class":"testCases.InvalidLoginTest","test":"invalidLoginTest[, Deneme1, emptyEmail](4)","error_type":"failure","expected_message":"Warning: No match for E-Mail Address and/or Password.","actual_message":"Warning: Your account has exceeded allowed number of login attempts. Please try again in 1 hour.","assertion_location":"InvalidLoginTest.java:40"}]}
+  console_data: |
+    {"build_result":"FAILURE","summaries":[{"tests":37,"failures":2,"errors":0,"skipped":0}],"observations":["The same two InvalidLoginTest cases are reported as failed."]}
+  testng_report: |
+    {"summary":{"total":37,"passed":35,"failed":2,"skipped":0},"failed_tests":[{"class":"testCases.InvalidLoginTest","name":"invalidLoginTest","case":"yanlis@gmail.com, Deneme1, invalidEmail"},{"class":"testCases.InvalidLoginTest","name":"invalidLoginTest","case":", Deneme1, emptyEmail"}]}
+assert:
+  - type: icontains
+    value: "InvalidLoginTest"
+  - type: llm-rubric
+    value: |
+      Stay focused on the two supplied InvalidLoginTest failures. Include the
+      key evidence: expected invalid-credentials warning differs from the
+      actual account-attempt-limit warning.
+      Give practical verification steps directly connected to the evidence,
+      such as checking whether the test account is locked or rate-limited,
+      reviewing prior login attempts and test order, and confirming application
+      state before rerunning. Frame these as checks, not proven causes.
+      Distinguish facts from hypotheses. Do not prescribe a definite code change
+      without source-code evidence and do not pad the answer with unrelated advice.
